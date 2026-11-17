@@ -129,4 +129,9 @@ std::string SciCalc::factorize(const std::string& formula) {
     this->list_all_var = false;
     return to_string(ans);
 }
+
+std::string SciCalc::calc_string(const std::string& formula, const int precision) {
+    Complex ans = calc(formula);
+    return to_string_g(ans, precision);
+}
 }  // namespace sci_calc

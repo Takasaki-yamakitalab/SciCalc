@@ -74,6 +74,7 @@ class SciCalc {
     Complex calc(const std::string& formula);
     std::string expand(const std::string& formula);
     std::string factorize(const std::string& formula);
+    std::string calc_string(const std::string& formula, const int precision = 12);
 
     // sci_calc_ast.cpp
     int is_bracket(char c);
