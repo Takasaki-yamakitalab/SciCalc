@@ -103,6 +103,9 @@ NodePtr SciCalc::parse(std::string& left) {
 
     // try to parse with assignment operators
     if ((right = split_by_ope(left, ":=")).size() != 0) {
+        std::cerr << "DEBUG: defeq" << std::endl;
+        std::cerr << "DEBUG: left: " << left << std::endl;
+        std::cerr << "DEBUG: right: " << right << std::endl;
         list_var_id(get_memory_id(left));
         node->type = ND_ASSIGN;
         node->children.push_back(parse(left));

@@ -61,6 +61,9 @@ std::string SciCalc::rm_spaces(const std::string& src) {
                 dst[dst.size() - 1] != '*' &&
                 dst[dst.size() - 1] != '/' &&
                 dst[dst.size() - 1] != '^' &&
+                dst[dst.size() - 1] != '=' &&
+                dst[dst.size() - 1] != ':' &&
+                dst[dst.size() - 1] != '?' &&
                 !ends_with_math_func(dst)) {
                 dst += "*";
             }
@@ -77,7 +80,10 @@ std::string SciCalc::rm_spaces(const std::string& src) {
                 buff[i + 1] != '-' &&
                 buff[i + 1] != '*' &&
                 buff[i + 1] != '/' &&
-                buff[i + 1] != '^') {
+                buff[i + 1] != '^' &&
+                buff[i + 1] != '=' &&
+                buff[i + 1] != ':' &&
+                buff[i + 1] != '?') {
                 dst += "*";
             }
             continue;
