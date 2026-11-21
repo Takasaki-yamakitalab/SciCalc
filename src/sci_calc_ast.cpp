@@ -130,11 +130,30 @@ NodePtr SciCalc::parse(std::string& left) {
     }
 
     // try to parse with arithmetic operators
-    for (int i = 0; i < OP_END; i++) {
+    for (int i = 0; i < OP_POW; i++) {
         right = split_by_ope(left, OP_LIST[i]);
         if (right.size() == 0) continue;
         node->type = ND_OPE;
         node->id = i;
+        node->children.push_back(parse(left));
+        node->children.push_back(parse(right));
+        optimize_node(node);
+        node->hash = node_hash(node.get());
+        return node;
+    }
+    if (left[0] == '@') {
+        // mathematical functions
+        node->type = ND_MATH_FUNC;
+        node->id = detect_func(left);
+        rm_func_name(left);
+        node->children.push_back(parse(left));
+        optimize_node(node);
+        node->hash = node_hash(node.get());
+        return node;
+    }
+    if ((right = split_by_ope(left, "^")).size() != 0) {
+        node->type = ND_OPE;
+        node->id = OP_POW;
         node->children.push_back(parse(left));
         node->children.push_back(parse(right));
         optimize_node(node);
@@ -161,16 +180,6 @@ NodePtr SciCalc::parse(std::string& left) {
         case '\\':
             // special functions
             parse_special_func_args(left, node);
-            optimize_node(node);
-            node->hash = node_hash(node.get());
-            return node;
-            break;
-        case '@':
-            // mathematical functions
-            node->type = ND_MATH_FUNC;
-            node->id = detect_func(left);
-            rm_func_name(left);
-            node->children.push_back(parse(left));
             optimize_node(node);
             node->hash = node_hash(node.get());
             return node;
