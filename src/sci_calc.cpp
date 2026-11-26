@@ -48,10 +48,12 @@ std::string SciCalc::rm_spaces(const std::string& src) {
             buff.push_back(src[i]);
         }
     }
+    bool is_number = false;
     for (size_t i = 0; i < buff.size(); i++) {
         if (buff[i] == '(' ||
             buff[i] == '@' ||
             buff[i] == '\\') {
+            is_number = false;
             if (dst.size() > 0 &&
                 dst[dst.size() - 1] != '(' &&
                 dst[dst.size() - 1] != '{' &&
@@ -71,6 +73,7 @@ std::string SciCalc::rm_spaces(const std::string& src) {
             continue;
         }
         if (buff[i] == ')') {
+            is_number = false;
             dst.push_back(buff[i]);
             if (i < src.size() - 1 &&
                 buff[i + 1] != ')' &&
@@ -87,6 +90,32 @@ std::string SciCalc::rm_spaces(const std::string& src) {
                 dst += "*";
             }
             continue;
+        }
+        if (is_number) {
+            if ('a' <= buff[i] && buff[i] <= 'z' ||
+                'A' <= buff[i] && buff[i] <= 'Z' ||
+                buff[i] == '_' ||
+                buff[i] == '~') {
+                is_number = false;
+                dst += "*";
+                dst.push_back(buff[i]);
+                continue;
+            }
+        }
+        if (dst.size() == 0 ||
+            dst.back() == '+' ||
+            dst.back() == '-' ||
+            dst.back() == '*' ||
+            dst.back() == '/' ||
+            dst.back() == '^' ||
+            dst.back() == ':' ||
+            dst.back() == '=' ||
+            dst.back() == '?' ||
+            dst.back() == '(' ||
+            dst.back() == '{' ||
+            dst.back() == '[') {
+            if ('0' <= buff[i] && buff[i] <= '9') is_number = true;
+            else is_number = false;
         }
         dst.push_back(buff[i]);
     }

@@ -262,18 +262,8 @@ int SciCalc::parse_numbers(std::string& formula, NodePtr& node) {
         }
         break;
     }
-    if (index == formula.size()) {
-        node->type = ND_NUM;
-        node->value = std::atof(formula.c_str());
-        return 0;
-    }
-    std::string right(formula.substr(index));
-    formula.erase(index);
-    node->type = ND_OPE;
-    node->id = OP_MUL;
-    node->children.push_back(parse(formula));
-    node->children.push_back(parse(right));
-    return 0;
+    if (index == formula.size()) return 0;
+    return -1;
 }
 
 Complex SciCalc::evaluate_node(const NodePtr& node) {
