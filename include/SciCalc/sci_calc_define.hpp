@@ -14,6 +14,7 @@
 namespace sci_calc {
 enum OPE_TYPE { OP_NEQ, OP_GEQ, OP_LEQ, OP_EQ, OP_GT, OP_LT, OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_POW, OP_END };
 enum NODE_TYPE { ND_NUM, ND_OPE, ND_VAR, ND_MATH_FUNC, ND_SPECIAL_FUNC, ND_ASSIGN, ND_IFELSE, ND_END };
+enum ANGULAR_UNIT_TYPE { RADIAN, DEGREE, GRADIAN };
 
 const char OP_LIST[OP_END][3] = {"!=", ">=", "<=", "=", ">", "<", "+", "-", "*", "/", "^"};
 constexpr int DEFAULT_INTEGRAL_N = 0x100000;

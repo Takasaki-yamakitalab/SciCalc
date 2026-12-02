@@ -40,6 +40,7 @@ bool ends_with_close_bracket(const std::string& buff);
 bool ends_with_bracket(const std::string& buff);
 bool ends_with_delimiter(const std::string& buff);
 bool ends_with(const std::string& buff, const char c);
+Complex convert_angle(Complex x, int unit);
 
 class SciCalc {
    private:
@@ -72,6 +73,8 @@ class SciCalc {
 
     NodePtr ast_cache = NULL;
 
+    int angular_unit = RADIAN;
+
    public:
     // sci_calc.cpp
     SciCalc();
@@ -82,6 +85,8 @@ class SciCalc {
     ~SciCalc();
     int init();
     int set_path(const std::string& path);
+    int set_angular_unit(int unit);
+    int get_angular_unit();
     std::string rm_spaces(const std::string& src);
     Complex calc(const std::string& formula);
     std::string expand(const std::string& formula);

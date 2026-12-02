@@ -277,4 +277,11 @@ bool ends_with(const std::string& buff, const char c) {
     if (buff.size() == 0) return false;
     return buff.back() == c;
 }
+Complex convert_angle(Complex x, int unit) {
+    constexpr double PI = 3.141592653589793238462643383279502884;
+    if (unit == RADIAN) return x;
+    if (unit == DEGREE) return x * PI / 180.0;
+    if (unit == GRADIAN) return x * PI / 200.0;
+    return x;
+}
 }

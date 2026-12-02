@@ -36,6 +36,16 @@ int SciCalc::set_path(const std::string& path) {
     this->set_memory(m_path);
     return 0;
 }
+int SciCalc::set_angular_unit(int unit) {
+    this->angular_unit = unit;
+    assign_memory("~radian", convert_angle(convert_angle(1, RADIAN), this->angular_unit));
+    assign_memory("~degree", convert_angle(convert_angle(1, DEGREE), this->angular_unit));
+    assign_memory("~gradian", convert_angle(convert_angle(1, GRADIAN), this->angular_unit));
+    return this->angular_unit;
+}
+int SciCalc::get_angular_unit() {
+    return this->angular_unit;
+}
 SciCalc::~SciCalc() {
     save_memory(m_path);
 }
@@ -88,6 +98,9 @@ Complex SciCalc::calc(const std::string& formula) {
     Complex ans = evaluate_node(this->ast_cache);
     assign_memory("preans", get_memory("ans"));
     assign_memory("ans", ans);
+    assign_memory("~radian", convert_angle(convert_angle(1, RADIAN), this->angular_unit));
+    assign_memory("~degree", convert_angle(convert_angle(1, DEGREE), this->angular_unit));
+    assign_memory("~gradian", convert_angle(convert_angle(1, GRADIAN), this->angular_unit));
     return ans;
 }
 
