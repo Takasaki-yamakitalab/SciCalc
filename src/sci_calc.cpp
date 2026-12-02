@@ -50,74 +50,33 @@ std::string SciCalc::rm_spaces(const std::string& src) {
     }
     bool is_number = false;
     for (size_t i = 0; i < buff.size(); i++) {
-        if (buff[i] == '(' ||
-            buff[i] == '@' ||
-            buff[i] == '\\') {
-            is_number = false;
-            if (dst.size() > 0 &&
-                dst[dst.size() - 1] != '(' &&
-                dst[dst.size() - 1] != '{' &&
-                dst[dst.size() - 1] != '[' &&
-                dst[dst.size() - 1] != '+' &&
-                dst[dst.size() - 1] != '-' &&
-                dst[dst.size() - 1] != '*' &&
-                dst[dst.size() - 1] != '/' &&
-                dst[dst.size() - 1] != '^' &&
-                dst[dst.size() - 1] != '=' &&
-                dst[dst.size() - 1] != ':' &&
-                dst[dst.size() - 1] != '?' &&
-                !ends_with_math_func(dst)) {
-                dst += "*";
-            }
-            dst.push_back(buff[i]);
-            continue;
-        }
-        if (buff[i] == ')') {
-            is_number = false;
-            dst.push_back(buff[i]);
-            if (i < src.size() - 1 &&
-                buff[i + 1] != ')' &&
-                buff[i + 1] != '}' &&
-                buff[i + 1] != ']' &&
-                buff[i + 1] != '+' &&
-                buff[i + 1] != '-' &&
-                buff[i + 1] != '*' &&
-                buff[i + 1] != '/' &&
-                buff[i + 1] != '^' &&
-                buff[i + 1] != '=' &&
-                buff[i + 1] != ':' &&
-                buff[i + 1] != '?') {
-                dst += "*";
-            }
-            continue;
-        }
-        if (is_number) {
-            if ('a' <= buff[i] && buff[i] <= 'z' ||
-                'A' <= buff[i] && buff[i] <= 'Z' ||
-                buff[i] == '_' ||
-                buff[i] == '~') {
-                is_number = false;
-                dst += "*";
-                dst.push_back(buff[i]);
-                continue;
-            }
-        }
-        if (dst.size() == 0 ||
-            dst.back() == '+' ||
-            dst.back() == '-' ||
-            dst.back() == '*' ||
-            dst.back() == '/' ||
-            dst.back() == '^' ||
-            dst.back() == ':' ||
-            dst.back() == '=' ||
-            dst.back() == '?' ||
-            dst.back() == '(' ||
-            dst.back() == '{' ||
-            dst.back() == '[') {
+        if (dst.size() == 0 || ends_with_bracket(dst) || ends_with_operator(dst) || ends_with_math_func(dst)) {
             if ('0' <= buff[i] && buff[i] <= '9') is_number = true;
             else is_number = false;
         }
+        if (ends_with(dst, ')')) {
+            if (!is_close_bracket(buff[i]) && !is_operator(buff[i])) dst += "*";
+        }
+        if (ends_with(dst, '}')) {
+            if (!is_close_bracket(buff[i]) && !is_operator(buff[i]) && buff[i] != '{') dst += "*";
+        }
+        if (is_number) {
+            if (buff[i] == '@' ||
+                buff[i] == '\\' ||
+                buff[i] == '_' ||
+                buff[i] == '~' ||
+                is_alphabet(buff[i]) ||
+                is_open_bracket(buff[i])) dst += "*";
+        }
+        if (ends_with_alphabet(dst) && !ends_with_math_func(dst) || ends_with(dst, '_')) {
+            if (buff[i] == '@' ||
+                buff[i] == '\\' ||
+                buff[i] == '(') dst += "*";
+        }
         dst.push_back(buff[i]);
+        if (is_number) {
+            if (!('0' <= buff[i] && buff[i] <= '9' || buff[i] == '.')) is_number = false;
+        }
     }
     return dst;
 }

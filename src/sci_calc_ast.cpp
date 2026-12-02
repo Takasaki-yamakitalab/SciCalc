@@ -4,17 +4,17 @@
 #include "SciCalc/sci_calc_define.hpp"
 
 namespace sci_calc {
-int SciCalc::is_bracket(char c) {
+int SciCalc::count_bracket(char c) {
     if (c == '(' || c == '{') return 1;
     if (c == ')' || c == '}') return -1;
     return 0;
 }
 
 std::string SciCalc::rm_brackets_once(std::string& src) {
-    if (!is_bracket(src[0]) || !is_bracket(src[src.size() - 1])) return src;
+    if (!count_bracket(src[0]) || !count_bracket(src[src.size() - 1])) return src;
     int brackets = 0;
     for (size_t i = 0; i < src.size(); i++) {
-        brackets += is_bracket(src[i]);
+        brackets += count_bracket(src[i]);
         if (brackets == 0 && i != src.size() - 1) return src;
     }
     if (brackets > 0) return src;
@@ -43,7 +43,7 @@ std::string SciCalc::split_by_ope(std::string& formula, const char ope) {
     size_t index = 0;
     for (index = formula.size() - 1; index >= 0; index--) {
         if (brackets == 0 && formula[index] == ope) break;
-        brackets -= is_bracket(formula[index]);
+        brackets -= count_bracket(formula[index]);
         if (index == 0) {
             return std::string();
         }
@@ -62,7 +62,7 @@ std::string SciCalc::split_by_ope(std::string& formula, const char* ope) {
         if (brackets == 0 &&
             strncmp(formula.c_str() + index, ope, strlen(ope)) == 0)
             break;
-        brackets -= is_bracket(formula[index]);
+        brackets -= count_bracket(formula[index]);
         if (index == 0) {
             return std::string();
         }

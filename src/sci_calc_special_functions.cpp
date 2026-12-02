@@ -63,7 +63,7 @@ std::vector<std::string> SciCalc::get_special_func_args(const std::string& func)
     size_t start_index = 1;
     int brackets = 0;
     for (size_t i = 0; i < func.size(); i++) {
-        brackets += is_bracket(func[i]);
+        brackets += count_bracket(func[i]);
         if (brackets == 0 && start_index < i) {
             args.push_back(func.substr(start_index, i - start_index));
             start_index = i + 2;

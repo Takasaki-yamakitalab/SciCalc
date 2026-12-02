@@ -207,4 +207,74 @@ void formatMemories(std::vector<Memory>& mems) {
         else it++;
     }
 }
+
+bool is_alphabet(const char c) {
+    if ('a' <= c && c <= 'z' || 'A' <= c && c <= 'Z') return true;
+    return false;
+}
+bool is_operator(const char c) {
+    if (c == '+' ||
+        c == '-' ||
+        c == '*' ||
+        c == '/' ||
+        c == '^' ||
+        c == ':' ||
+        c == '=' ||
+        c == '?') {
+        return true;
+    }
+    return false;
+}
+bool is_open_bracket(const char c) {
+    if (c == '(' ||
+        c == '{' ||
+        c == '[') {
+        return true;
+    }
+    return false;
+}
+bool is_close_bracket(const char c) {
+    if (c == ')' ||
+        c == '}' ||
+        c == ']') {
+        return true;
+    }
+    return false;
+}
+bool is_bracket(const char c) {
+    if (is_open_bracket(c) || is_close_bracket(c)) return true;
+    return false;
+}
+bool ends_with_alphabet(const std::string& buff) {
+    if (buff.size() == 0) return false;
+    return is_alphabet(buff.back());
+}
+bool ends_with_operator(const std::string& buff) {
+    if (buff.size() == 0) return false;
+    return is_operator(buff.back());
+}
+bool ends_with_open_bracket(const std::string& buff) {
+    if (buff.size() == 0) return false;
+    return is_open_bracket(buff.back());
+}
+bool ends_with_close_bracket(const std::string& buff) {
+    if (buff.size() == 0) return false;
+    return is_close_bracket(buff.back());
+}
+bool ends_with_bracket(const std::string& buff) {
+    if (buff.size() == 0) return false;
+    return is_bracket(buff.back());
+}
+bool ends_with_delimiter(const std::string& buff) {
+    if (buff.size() == 0 ||
+        ends_with_bracket(buff) ||
+        ends_with_operator(buff)) {
+        return true;
+    }
+    return false;
+}
+bool ends_with(const std::string& buff, const char c) {
+    if (buff.size() == 0) return false;
+    return buff.back() == c;
+}
 }

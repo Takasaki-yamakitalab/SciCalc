@@ -28,6 +28,18 @@ void saveMemories(std::ostream& os, const std::vector<Memory>& mems);
 Memory loadMemory(std::istream& is);
 std::vector<Memory> loadMemories(std::istream& is);
 void formatMemories(std::vector<Memory>& mems);
+bool is_alphabet(const char c);
+bool is_operator(const char c);
+bool is_open_bracket(const char c);
+bool is_close_bracket(const char c);
+bool is_bracket(const char c);
+bool ends_with_alphabet(const std::string& buff);
+bool ends_with_operator(const std::string& buff);
+bool ends_with_open_bracket(const std::string& buff);
+bool ends_with_close_bracket(const std::string& buff);
+bool ends_with_bracket(const std::string& buff);
+bool ends_with_delimiter(const std::string& buff);
+bool ends_with(const std::string& buff, const char c);
 
 class SciCalc {
    private:
@@ -77,7 +89,7 @@ class SciCalc {
     std::string calc_string(const std::string& formula, const int precision = 12);
 
     // sci_calc_ast.cpp
-    int is_bracket(char c);
+    int count_bracket(char c);
     std::string rm_brackets_once(std::string& src);
     std::string rm_brackets(std::string& src);
     std::string split_by_ope(std::string& formula, const char ope);

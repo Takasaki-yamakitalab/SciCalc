@@ -54,7 +54,8 @@ int SciCalc::add_math_func_to_list(const MathFunc& func) {
 
 bool SciCalc::ends_with_math_func(const std::string& str) {
     if (str.find("@") == std::string::npos) return false;
-    for (int i = 0; i < m_functions.size(); i++) {
+    for (int i = 0; i < m_functions.size() - 1; i++) {
+        if (str.size() < m_functions[i].name.size()) continue;
         if (str.rfind(m_functions[i].name) ==
             str.size() - m_functions[i].name.size()) {
             return true;
