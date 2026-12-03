@@ -65,10 +65,10 @@ std::string SciCalc::rm_spaces(const std::string& src) {
             else is_number = false;
         }
         if (ends_with(dst, ')')) {
-            if (!is_close_bracket(buff[i]) && !is_operator(buff[i])) dst += "*";
+            if (!is_close_bracket(buff[i]) && !is_operator(buff[i])) dst += "&";    // Implicit product
         }
         if (ends_with(dst, '}')) {
-            if (!is_close_bracket(buff[i]) && !is_operator(buff[i]) && buff[i] != '{') dst += "*";
+            if (!is_close_bracket(buff[i]) && !is_operator(buff[i]) && buff[i] != '{') dst += "&";  // Implicit product
         }
         if (is_number) {
             if (buff[i] == '@' ||
@@ -76,12 +76,12 @@ std::string SciCalc::rm_spaces(const std::string& src) {
                 buff[i] == '_' ||
                 buff[i] == '~' ||
                 is_alphabet(buff[i]) ||
-                is_open_bracket(buff[i])) dst += "*";
+                is_open_bracket(buff[i])) dst += "&";   // Implicit product
         }
         if (ends_with_alphabet(dst) && !ends_with_math_func(dst) || ends_with(dst, '_')) {
             if (buff[i] == '@' ||
                 buff[i] == '\\' ||
-                buff[i] == '(') dst += "*";
+                buff[i] == '(') dst += "&"; // Implicit product
         }
         dst.push_back(buff[i]);
         if (is_number) {
@@ -94,6 +94,7 @@ std::string SciCalc::rm_spaces(const std::string& src) {
 Complex SciCalc::calc(const std::string& formula) {
     m_var_id_stack.clear();
     std::string buff = rm_spaces(formula);
+    if (is_debug) std::cout << "[DEBUG] formula: " << buff << std::endl;
     this->ast_cache = parse(buff);
     Complex ans = evaluate_node(this->ast_cache);
     assign_memory("preans", get_memory("ans"));

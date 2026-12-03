@@ -220,7 +220,9 @@ bool is_operator(const char c) {
         c == '^' ||
         c == ':' ||
         c == '=' ||
-        c == '?') {
+        c == '?' ||
+        c == '!' ||
+        c == '&') {
         return true;
     }
     return false;

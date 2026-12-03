@@ -154,6 +154,15 @@ NodePtr SciCalc::parse(std::string& left) {
         node->hash = node_hash(node.get());
         return node;
     }
+    if ((right = split_by_ope(left, "&")).size() != 0) {
+        node->type = ND_OPE;
+        node->id = OP_MUL;
+        node->children.push_back(parse(left));
+        node->children.push_back(parse(right));
+        optimize_node(node);
+        node->hash = node_hash(node.get());
+        return node;
+    }
     if ((right = split_by_ope(left, "^")).size() != 0) {
         node->type = ND_OPE;
         node->id = OP_POW;
