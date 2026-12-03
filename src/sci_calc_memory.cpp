@@ -65,9 +65,9 @@ int SciCalc::reset_default_mems() {
     assign_memory("G", 6.67430e-11);
     assign_memory("h", 6.62607015e-34);
     assign_memory("i", {0, 1.0});
-    assign_memory("~radian", convert_angle(convert_angle(1, RADIAN), this->angular_unit));
-    assign_memory("~degree", convert_angle(convert_angle(1, DEGREE), this->angular_unit));
-    assign_memory("~gradian", convert_angle(convert_angle(1, GRADIAN), this->angular_unit));
+    assign_memory("~radian", convert_angular_unit(1.0, RADIAN, this->angular_unit));
+    assign_memory("~degree", convert_angular_unit(1.0, DEGREE, this->angular_unit));
+    assign_memory("~gradian", convert_angular_unit(1.0, GRADIAN, this->angular_unit));
     return 0;
 }
 

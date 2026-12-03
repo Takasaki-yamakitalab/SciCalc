@@ -277,11 +277,29 @@ bool ends_with(const std::string& buff, const char c) {
     if (buff.size() == 0) return false;
     return buff.back() == c;
 }
-Complex convert_angle(Complex x, int unit) {
-    constexpr double PI = 3.141592653589793238462643383279502884;
+Complex convert2radian(Complex x, int unit) {
     if (unit == RADIAN) return x;
-    if (unit == DEGREE) return x * PI / 180.0;
-    if (unit == GRADIAN) return x * PI / 200.0;
+    if (unit == DEGREE) return x * CONST_PI / 180.0;
+    if (unit == GRADIAN) return x * CONST_PI / 200.0;
+    return x;
+}
+Complex convert2degree(Complex x, int unit) {
+    if (unit == RADIAN) return x * 180.0 / CONST_PI;
+    if (unit == DEGREE) return x;
+    if (unit == GRADIAN) return x * 9.0 / 10.0;
+    return x;
+}
+Complex convert2gradian(Complex x, int unit) {
+    if (unit == RADIAN) return x * 200.0 / CONST_PI;
+    if (unit == DEGREE) return x * 10.0 / 9.0;
+    if (unit == GRADIAN) return x;
+    return x;
+}
+Complex convert_angular_unit(Complex x, int unit, int dst_unit) {
+    if (unit == dst_unit) return x;
+    if (dst_unit == RADIAN) return convert2radian(x, unit);
+    if (dst_unit == DEGREE) return convert2degree(x, unit);
+    if (dst_unit == GRADIAN) return convert2gradian(x, unit);
     return x;
 }
 }

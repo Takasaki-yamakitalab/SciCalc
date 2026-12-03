@@ -40,7 +40,10 @@ bool ends_with_close_bracket(const std::string& buff);
 bool ends_with_bracket(const std::string& buff);
 bool ends_with_delimiter(const std::string& buff);
 bool ends_with(const std::string& buff, const char c);
-Complex convert_angle(Complex x, int unit);
+Complex convert2radian(Complex x, int unit);
+Complex convert2degree(Complex x, int unit);
+Complex convert2gradian(Complex x, int unit);
+Complex convert_angular_unit(Complex x, int unit, int dst_unit);
 
 class SciCalc {
    private:
