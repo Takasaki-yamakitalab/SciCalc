@@ -114,15 +114,14 @@ std::string SciCalc::to_string_g(const double value, const int precision) {
     return std::string(buf);
 }
 std::string SciCalc::to_string_g(const Complex value, const int precision) {
-    const double PI = std::atan(1.0) * 4.0;
     double arg = std::abs(std::arg(value));
 
     bool only_real = false;
 
     std::string real;
     if (value.imag() == 0.0 || std::isnan(value.real()) || std::isnan(value.imag())) only_real = true;
-    if (arg < 1e-15 || PI - 1e-15 < arg) only_real = true;
-    if (arg < PI / 2 - 1e-15 || PI / 2 + 1e-15 < arg) real = to_string_g(value.real(), only_real ? precision : precision / 2);
+    if (arg < 1e-15 || CONST_PI - 1e-15 < arg) only_real = true;
+    if (only_real || arg < CONST_PI_2 - 1e-15 || CONST_PI_2 + 1e-15 < arg) real = to_string_g(value.real(), only_real ? precision : precision / 2);
 
     size_t index = real.find("e");
     if (index != std::string::npos) {
