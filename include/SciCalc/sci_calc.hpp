@@ -78,13 +78,15 @@ class SciCalc {
 
     int angular_unit = RADIAN;
 
+    bool auto_save = true;
+
    public:
     // sci_calc.cpp
     SciCalc();
-    SciCalc(const std::string& path);
-    SciCalc(int N, const std::string& path);
-    SciCalc(bool debug, const std::string& path);
-    SciCalc(int N, bool debug, const std::string& path);
+    SciCalc(const std::string& path, bool save = true);
+    SciCalc(int N, const std::string& path, bool save = true);
+    SciCalc(bool debug, const std::string& path, bool save = true);
+    SciCalc(int N, bool debug, const std::string& path, bool save = true);
     ~SciCalc();
     int init();
     int set_path(const std::string& path);

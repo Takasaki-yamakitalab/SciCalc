@@ -5,6 +5,7 @@
 int main(int argc, char* argv[]) {
     std::string path = "./.scicalcmem";
     std::vector<std::string> inputs;
+    bool auto_save = true;
     for (int i = 1; i < argc; i++) {
         if (i < argc - 1 && (std::string(argv[i]) == "-p" || std::string(argv[i]) == "--path")) {
             path = argv[++i];
@@ -14,12 +15,16 @@ int main(int argc, char* argv[]) {
             path = std::string(argv[++i]) + std::string("/") + path;
             continue;
         }
+        if (std::string(argv[i]) == "-n" || std::string(argv[i]) == "--no-save") {
+            auto_save = false;
+            continue;
+        }
         inputs.push_back(argv[i]);
     }
 #ifdef DEBUG
-    sci_calc::SciCalc calculator(true, path);
+    sci_calc::SciCalc calculator(true, path, auto_save);
 #else
-    sci_calc::SciCalc calculator(path);
+    sci_calc::SciCalc calculator(path, auto_save);
 #endif
     if (inputs.size() != 0) {
         for (auto str : inputs) {

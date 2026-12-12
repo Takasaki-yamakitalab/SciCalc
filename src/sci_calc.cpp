@@ -7,19 +7,19 @@ SciCalc::SciCalc() : is_debug(false) {
     m_path = "";
     init();
 }
-SciCalc::SciCalc(const std::string& path) : is_debug(false) {
+SciCalc::SciCalc(const std::string& path, bool save) : is_debug(false), auto_save(save) {
     m_path = path;
     init();
 }
-SciCalc::SciCalc(int N, const std::string& path) : is_debug(false), m_integral_N(N) {
+SciCalc::SciCalc(int N, const std::string& path, bool save) : is_debug(false), m_integral_N(N), auto_save(save) {
     m_path = path;
     init();
 }
-SciCalc::SciCalc(bool debug, const std::string& path) : is_debug(debug) {
+SciCalc::SciCalc(bool debug, const std::string& path, bool save) : is_debug(debug), auto_save(save) {
     m_path = path;
     init();
 }
-SciCalc::SciCalc(int N, bool debug, const std::string& path) : is_debug(debug), m_integral_N(N) {
+SciCalc::SciCalc(int N, bool debug, const std::string& path, bool save) : is_debug(debug), m_integral_N(N), auto_save(save) {
     m_path = path;
     init();
 }
@@ -47,7 +47,7 @@ int SciCalc::get_angular_unit() {
     return this->angular_unit;
 }
 SciCalc::~SciCalc() {
-    save_memory(m_path);
+    if (this->auto_save) save_memory(m_path);
 }
 
 std::string SciCalc::rm_spaces(const std::string& src) {
