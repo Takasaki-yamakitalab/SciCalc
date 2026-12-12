@@ -76,7 +76,7 @@ cmake --install . --prefix /usr/local/android/x86
 
 # Dependencies
 
-- Polynomial
+[Polynomial](https://github.com/Takasaki-yamakitalab/Polynomial)
 
 # Description
 
