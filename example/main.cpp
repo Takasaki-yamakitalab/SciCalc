@@ -2,6 +2,19 @@
 #include <string>
 #include "../include/SciCalc/sci_calc.hpp"
 
+void print_help(char* cmd) {
+    std::cout << "usage: " << cmd << " [option] ..." << std::endl;
+    std::cout << "Options" << std::endl;
+    std::cout << "-h\t: " << "Show the usage." << std::endl;
+    std::cout << "--help\t: " << "Show the usage." << std::endl;
+    std::cout << "-p path\t: Specify the path for the save data. Default: \"./.scicalcmem\"" << std::endl;
+    std::cout << "--path path\t: Specify the path for the save data. Default: \"./.scicalcmem\"" << std::endl;
+    std::cout << "-d dir\t: Specify the directory for the save data. Default: \".\" (current dir)" << std::endl;
+    std::cout << "--dir dir\t: Specify the directory for the save data. Default: \".\" (current dir)" << std::endl;
+    std::cout << "-n\t: Do not create save data upon exiting." << std::endl;
+    std::cout << "--no-save\t: Do not create save data upon exiting." << std::endl;
+}
+
 int main(int argc, char* argv[]) {
     std::string path = "./.scicalcmem";
     std::vector<std::string> inputs;
@@ -18,6 +31,10 @@ int main(int argc, char* argv[]) {
         if (std::string(argv[i]) == "-n" || std::string(argv[i]) == "--no-save") {
             auto_save = false;
             continue;
+        }
+        if (std::string(argv[i]) == "-h" || std::string(argv[i]) == "--help") {
+            print_help(argv[0]);
+            return 0;
         }
         inputs.push_back(argv[i]);
     }
