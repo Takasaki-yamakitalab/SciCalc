@@ -13,7 +13,7 @@
 
 namespace sci_calc {
 enum OPE_TYPE { OP_NEQ, OP_GEQ, OP_LEQ, OP_EQ, OP_GT, OP_LT, OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_POW, OP_END };
-enum NODE_TYPE { ND_NUM, ND_OPE, ND_VAR, ND_MATH_FUNC, ND_SPECIAL_FUNC, ND_ASSIGN, ND_IFELSE, ND_END };
+enum NODE_TYPE { ND_NUM, ND_OPE, ND_VAR, ND_MATH_FUNC, ND_SPECIAL_FUNC, ND_ASSIGN, ND_IFELSE, ND_MATRIX, ND_END };
 enum ANGULAR_UNIT_TYPE { RADIAN, DEGREE, GRADIAN };
 
 const char OP_LIST[OP_END][3] = {"!=", ">=", "<=", "=", ">", "<", "+", "-", "*", "/", "^"};
@@ -42,6 +42,8 @@ struct ComplexHash {
     size_t operator()(const Complex& p) const { return std::hash<double>()(p.real()) ^ (std::hash<double>()(p.imag())); }
 };
 
+struct CMatrix;
+
 struct Node;
 using NodePtr = std::unique_ptr<Node>;
 struct Node {
@@ -49,6 +51,7 @@ struct Node {
     NODE_TYPE type = ND_NUM;
     int id = 0;
     Complex value = 0.0;
+    int shape[2] = {1, 1};
     std::vector<NodePtr> children;
     Node();
     Node(const Node& other);
@@ -67,6 +70,7 @@ struct Memory {
 struct MathFunc {
     std::string name;
     std::function<Complex(Complex)> calc;
+    std::function<NodePtr(const NodePtr&)> eval;
     MathFunc(std::string name, std::function<Complex(Complex)> f);
 };
 
@@ -83,6 +87,7 @@ struct SpecialFunc {
     // `var_index = {-1, 0, -1}`.
     std::vector<int> var_index;
     std::function<std::complex<double>(const std::vector<NodePtr>&)> calc;
+    std::function<NodePtr(const std::vector<NodePtr>&)> eval;
     SpecialFunc(std::string name, int argc, const std::vector<int>& index, std::function<Complex(const std::vector<NodePtr>&)> f);
 };
 

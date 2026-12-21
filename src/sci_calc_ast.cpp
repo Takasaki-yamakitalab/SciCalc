@@ -81,6 +81,9 @@ size_t SciCalc::node_hash(const Node* node) {
     memcpy(&bits, &node->value, sizeof(double));
     h ^= std::hash<uint64_t>()(bits) + 0x9e3779b9 + (h << 6) + (h >> 2);
 
+    h ^= std::hash<int>()(node->shape[0]) + 0x9e3779b9 + (h << 6) + (h >> 2);
+    h ^= std::hash<int>()(node->shape[1]) + 0x9e3779b9 + (h << 6) + (h >> 2);
+
     h ^= node->children.size() + 0x9e3779b9 + (h << 6) + (h >> 2);
 
     for (auto& c : node->children) {

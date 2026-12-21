@@ -18,11 +18,11 @@ int write_csv(const std::string& fname, const std::vector<std::vector<std::strin
 int64_t get_raw(double x);
 double raw2double(int64_t raw);
 void saveNode(std::ostream& os, const Node& node);
-NodePtr loadNode(std::istream& is);
+NodePtr loadNode(std::istream& is, const uint32_t version);
 void saveOriginalFunctions(std::ostream& os, const std::unordered_map<int, OriginalFunc>& func);
 void saveOriginalFunc(std::ostream& os, const OriginalFunc& func);
 std::unordered_map<int, OriginalFunc> loadOriginalFunctions(std::istream& is);
-OriginalFunc loadOriginalFunc(std::istream& is);
+OriginalFunc loadOriginalFunc(std::istream& is, const uint32_t version);
 void saveMemory(std::ostream& os, const Memory& mem);
 void saveMemories(std::ostream& os, const std::vector<Memory>& mems);
 Memory loadMemory(std::istream& is);
@@ -109,6 +109,7 @@ class SciCalc {
     int parse_special_func_args(std::string& func, NodePtr& node);
     int parse_numbers(std::string& formula, NodePtr& node);
     Complex evaluate_node(const NodePtr& node);
+    NodePtr evaluate_node2(const NodePtr& node);
 
     // sci_calc_optimize.cpp
     bool is_equal(const Node* a, const Node* b);

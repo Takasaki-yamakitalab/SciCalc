@@ -14,6 +14,8 @@ endif()
 find_package(Polynomial CONFIG REQUIRED)
 
 set(SRC
+    src/matrix.cpp
+    src/matrix_operator.cpp
     src/sci_calc_ast.cpp
     src/sci_calc_csv.cpp
     src/sci_calc_mathfunc.cpp

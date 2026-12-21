@@ -8,6 +8,8 @@ bool SciCalc::is_equal(const Node* a, const Node* b) {
     if (a->type != b->type) return false;
     if (a->id != b->id) return false;
     if (a->value != b->value) return false;
+    if (a->shape[0] != b->shape[0]) return false;
+    if (a->shape[1] != b->shape[1]) return false;
 
     if (a->children.size() != b->children.size()) return false;
     for (size_t i = 0; i < a->children.size(); i++) {

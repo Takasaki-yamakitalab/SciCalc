@@ -22,6 +22,8 @@ void saveNode(std::ostream& os, const Node& node) {
     double imag = node.value.imag();
     cpp_tools::writeBinary(os, real);
     cpp_tools::writeBinary(os, imag);
+    cpp_tools::writeBinary(os, node.shape[0]);
+    cpp_tools::writeBinary(os, node.shape[1]);
     uint64_t children_num = node.children.size();
     cpp_tools::writeBinary(os, children_num);
     for (const auto& child : node.children) {
@@ -30,7 +32,7 @@ void saveNode(std::ostream& os, const Node& node) {
     }
 }
 
-NodePtr loadNode(std::istream& is) {
+NodePtr loadNode(std::istream& is, const uint32_t version) {
     auto node = std::make_unique<Node>();
     cpp_tools::readBinary(is, node->type);
     int32_t id;
@@ -40,12 +42,20 @@ NodePtr loadNode(std::istream& is) {
     cpp_tools::readBinary(is, real);
     cpp_tools::readBinary(is, imag);
     node->value = Complex(real, imag);
+    int rows = 1;
+    int cols = 1;
+    if (version >= 2) {
+        cpp_tools::readBinary(is, rows);
+        cpp_tools::readBinary(is, cols);
+    }
+    node->shape[0] = rows;
+    node->shape[1] = cols;
     uint64_t children_num;
     cpp_tools::readBinary(is, children_num);
     if (children_num > 1000000) throw std::runtime_error("Too many children");
     node->children.reserve(children_num);
     for (uint64_t i = 0; i < children_num; i++) {
-        node->children.emplace_back(loadNode(is));
+        node->children.emplace_back(loadNode(is, version));
     }
     node->hash = SciCalc::node_hash(node.get());
     return node;
@@ -90,7 +100,7 @@ std::unordered_map<int, OriginalFunc> loadOriginalFunctions(std::istream& is) {
     cpp_tools::readBinary(is, magic);
     cpp_tools::readBinary(is, version);
     if (magic != 0x41535442) throw std::runtime_error("invalid AST file");
-    if (version != 1) throw std::runtime_error("Unsupported AST version");
+    if (version != 1 && version != 2) throw std::runtime_error("Unsupported AST version");
 
     size_t func_size;
     cpp_tools::readBinary(is, func_size);
@@ -100,12 +110,12 @@ std::unordered_map<int, OriginalFunc> loadOriginalFunctions(std::istream& is) {
     for (size_t i = 0; i < func_size; i++) {
         int id;
         cpp_tools::readBinary(is, id);
-        ret[id] = loadOriginalFunc(is);
+        ret[id] = loadOriginalFunc(is, version);
     }
     return ret;
 }
 
-OriginalFunc loadOriginalFunc(std::istream &is) {
+OriginalFunc loadOriginalFunc(std::istream &is, const uint32_t version) {
     size_t name_size;
     cpp_tools::readBinary(is, name_size);
     if (name_size > 1000000) throw std::runtime_error("Too long name (" + std::to_string(name_size) + ")");
@@ -126,7 +136,7 @@ OriginalFunc loadOriginalFunc(std::istream &is) {
         var_id.push_back(id);
     }
 
-    return OriginalFunc(name, var_id, loadNode(is));
+    return OriginalFunc(name, var_id, loadNode(is, version));
 }
 
 void saveMemory(std::ostream& os, const Memory& mem) {
