@@ -20,7 +20,7 @@ int main(void) {
         std::cout << ">> ";
         std::cin >> buff;
         if (buff == "end" || buff == "exit") break;
-        std::cout << sci_calc::CMatrix::make(buff, calc);
+        std::cout << sci_calc::CMatrix::make(buff, calc) << std::endl;
     }
     return 0;
 }
