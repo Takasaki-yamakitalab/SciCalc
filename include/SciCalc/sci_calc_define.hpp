@@ -42,7 +42,7 @@ struct ComplexHash {
     size_t operator()(const Complex& p) const { return std::hash<double>()(p.real()) ^ (std::hash<double>()(p.imag())); }
 };
 
-struct CMatrix;
+class CMatrix;
 
 struct Node;
 using NodePtr = std::unique_ptr<Node>;

@@ -5,15 +5,18 @@
 
 namespace sci_calc {
 
-struct CMatrix {
-    int shape[2] = {0, 0};
-    std::vector<Complex> value;
+class CMatrix {
+   private:
+    int shape_[2] = {0, 0};
+    std::vector<Complex> value_;
 
+   public:
     CMatrix() = default;
     CMatrix(int rows, int cols);
     CMatrix(Complex val);
     CMatrix(const CMatrix& mat) = default;
 
+    static CMatrix zeros(int N);
     static CMatrix zeros(int rows, int cols);
     static CMatrix identity(int N);
     static CMatrix diag(const std::vector<Complex>& diag_elems);
@@ -30,6 +33,13 @@ struct CMatrix {
 
     CMatrix get_row(int row) const;
     CMatrix get_col(int col) const;
+
+    CMatrix& vextend(const CMatrix& other);
+    CMatrix& vextend(const std::vector<CMatrix>& others);
+    CMatrix& hextend(const CMatrix& other);
+    CMatrix& hextend(const std::vector<CMatrix>& others);
+
+    CMatrix& resize(int rows, int cols);
 
     CMatrix submat(int row, int col) const;
     Complex det() const;
@@ -56,7 +66,12 @@ struct CMatrix {
     friend CMatrix operator*(const CMatrix& lhs, Complex rhs);
     friend CMatrix operator*(const CMatrix& lhs, const CMatrix& rhs);
     friend CMatrix operator/(const CMatrix& lhs, Complex rhs);
+    friend std::ostream& operator<<(std::ostream& os, const CMatrix& mat);
 
+    static CMatrix vertcat(std::initializer_list<CMatrix> X);
+    static CMatrix vertcat(const std::vector<CMatrix>& X);
+    static CMatrix horzcat(std::initializer_list<CMatrix> X);
+    static CMatrix horzcat(const std::vector<CMatrix>& X);
     static CMatrix submat(const CMatrix& x, int row, int col);
     static Complex det(const CMatrix& x);
     static CMatrix transpose(const CMatrix& x);

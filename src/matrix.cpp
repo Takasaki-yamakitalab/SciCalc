@@ -1,4 +1,5 @@
 #include "SciCalc/matrix.hpp"
+#include <initializer_list>
 #include "SciCalc/sci_calc.hpp"
 #include "SciCalc/sci_calc_define.hpp"
 
@@ -63,9 +64,10 @@ static std::vector<Complex> div(const std::vector<Complex>& x, Complex a) {
     return ret;
 }
 
-CMatrix::CMatrix(int rows, int cols) : shape{rows, cols}, value(rows * cols, 0.0) {}
-CMatrix::CMatrix(Complex val) : shape{1, 1}, value(1, val) {}
+CMatrix::CMatrix(int rows, int cols) : shape_{rows, cols}, value_(rows * cols, 0.0) {}
+CMatrix::CMatrix(Complex val) : shape_{1, 1}, value_(1, val) {}
 
+CMatrix CMatrix::zeros(int N) { return CMatrix(N, N); }
 CMatrix CMatrix::zeros(int rows, int cols) { return CMatrix(rows, cols); }
 CMatrix CMatrix::identity(int N) {
     CMatrix ret = CMatrix::zeros(N, N);
@@ -114,19 +116,19 @@ CMatrix CMatrix::make(std::string formula, SciCalc& calc) {
 }
 
 int CMatrix::rows() const {
-    return shape[0];
+    return shape_[0];
 }
 int CMatrix::cols() const {
-    return shape[1];
+    return shape_[1];
 }
 bool CMatrix::is_empty() const {
-    if (shape[0] == 0 || shape[1] == 0) return true;
-    if (value.size() == 0) return true;
+    if (shape_[0] == 0 || shape_[1] == 0) return true;
+    if (value_.size() == 0) return true;
     return false;
 }
 bool CMatrix::is_zero() const {
     if (this->is_empty()) return true;
-    for (const auto& it : value) {
+    for (const auto& it : value_) {
         if (it != 0.0) return false;
     }
     return false;
@@ -145,15 +147,69 @@ CMatrix CMatrix::get_col(int col) const {
     }
     return ret;
 }
+CMatrix& CMatrix::vextend(const CMatrix& other) {
+    CMatrix ret(this->rows() + other.rows(), std::max(this->cols(), other.cols()));
+    for (int i = 0; i < this->rows(); i++) {
+        for (int j = 0; j < this->cols(); j++) {
+            ret(i, j) = (*this)(i, j);
+        }
+    }
+    for (int i = 0; i < other.rows(); i++) {
+        for (int j = 0; j < other.cols(); j++) {
+            ret(i + this->rows(), j) = other(i, j);
+        }
+    }
+    return *this = ret;
+}
+CMatrix& CMatrix::vextend(const std::vector<CMatrix>& others) {
+    if (others.empty()) return *this;
+    CMatrix ret = *this;
+    for (const auto& other : others) {
+        ret.vextend(other);
+    }
+    return *this = ret;
+}
+CMatrix& CMatrix::hextend(const CMatrix& other) {
+    CMatrix ret(std::max(this->rows(), other.rows()), this->cols() + other.cols());
+    for (int i = 0; i < this->rows(); i++) {
+        for (int j = 0; j < this->cols(); j++) {
+            ret(i, j) = (*this)(i, j);
+        }
+    }
+    for (int i = 0; i < other.rows(); i++) {
+        for (int j = 0; j < other.cols(); j++) {
+            ret(i, j + this->cols()) = other(i, j);
+        }
+    }
+    return *this = ret;
+}
+CMatrix& CMatrix::hextend(const std::vector<CMatrix>& others) {
+    if (others.empty()) return *this;
+    CMatrix ret = *this;
+    for (const auto& other : others) {
+        ret.hextend(other);
+    }
+    return *this = ret;
+}
+CMatrix& CMatrix::resize(int rows, int cols) {
+    if (rows == this->rows() && cols == this->cols()) return *this;
+    CMatrix ret(rows, cols);
+    for (int i = 0; i < std::min(this->rows(), ret.rows()); i++) {
+        for (int j = 0; j < std::min(this->cols(), ret.cols()); j++) {
+            ret(i, j) = (*this)(i, j);
+        }
+    }
+    return *this = ret;
+}
 CMatrix CMatrix::submat(int row, int col) const {
-    CMatrix ret(this->shape[0] - 1, this->shape[1] - 1);
+    CMatrix ret(this->shape_[0] - 1, this->shape_[1] - 1);
     int y = 0;
-    for (int i = 0; i < this->shape[0]; i++) {
+    for (int i = 0; i < this->shape_[0]; i++) {
         if (i == row) continue;
         int x = 0;
-        for (int j = 0; j < this->shape[1]; j++) {
+        for (int j = 0; j < this->shape_[1]; j++) {
             if (j == col) continue;
-            ret.value[y * ret.shape[1] + x] = this->value[i * this->shape[1] + j];
+            ret.value_[y * ret.shape_[1] + x] = this->value_[i * this->shape_[1] + j];
             x++;
         }
         y++;
@@ -227,16 +283,42 @@ int CMatrix::qr_decomposition(const CMatrix &mat, CMatrix &Q, CMatrix &R) {
     return 0;
 }
 
+CMatrix CMatrix::vertcat(std::initializer_list<CMatrix> X) {
+    CMatrix ret;
+    for (const CMatrix& x : X) {
+        ret.vextend(x);
+    }
+    return ret;
+}
+CMatrix CMatrix::vertcat(const std::vector<CMatrix>& X) {
+    CMatrix ret;
+    ret.vextend(X);
+    return ret;
+}
+CMatrix CMatrix::horzcat(std::initializer_list<CMatrix> X) {
+    CMatrix ret;
+    for (const CMatrix& x : X) {
+        ret.hextend(x);
+    }
+    return ret;
+}
+CMatrix CMatrix::horzcat(const std::vector<CMatrix>& X) {
+    CMatrix ret;
+    ret.hextend(X);
+    return ret;
+}
 CMatrix CMatrix::submat(const CMatrix& x, int row, int col) { return x.submat(row, col); }
 Complex CMatrix::det(const CMatrix& x) { return x.det(); }
 CMatrix CMatrix::transpose(const CMatrix& x) { return x.transpose(); }
 CMatrix CMatrix::inv(const CMatrix& x) { return x.inv(); }
 
 size_t CMatrixHash::operator()(const CMatrix& mat) const {
-    size_t h = std::hash<int>()(mat.shape[0]);
-    h ^= std::hash<int>()(mat.shape[1]) + 0x9e3779b9 + (h << 6) + (h >> 2);
-    for (const auto& it : mat.value) {
-        h ^= ComplexHash()(it) + 0x9e3779b9 + (h << 6) + (h >> 2);
+    size_t h = std::hash<int>()(mat.rows());
+    h ^= std::hash<int>()(mat.cols()) + 0x9e3779b9 + (h << 6) + (h >> 2);
+    for (int i = 0; i < mat.rows(); i++) {
+        for (int j = 0; j < mat.cols(); j++) {
+            h ^= ComplexHash()(mat(i, j)) + 0x9e3779b9 + (h << 6) + (h >> 2);
+        }
     }
     return h;
 };

@@ -44,6 +44,8 @@ Complex convert2radian(Complex x, int unit);
 Complex convert2degree(Complex x, int unit);
 Complex convert2gradian(Complex x, int unit);
 Complex convert_angular_unit(Complex x, int unit, int dst_unit);
+std::string to_string_g(const double value, const int precision = 12);
+std::string to_string_g(const Complex value, const int precision = 12, const bool use_break = true);
 
 class SciCalc {
    private:
