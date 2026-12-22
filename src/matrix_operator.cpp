@@ -16,10 +16,10 @@ Complex& CMatrix::operator()(int row, int col) {
 }
 const Complex& CMatrix::operator()(int row, int col) const {
     if (row < 0 || this->shape_[0] <= row || col < 0 || this->shape_[1] <= col) {
-        std::cerr << "[WARNING] Out-of-range access to a matrix" << std::endl;
-        std::cerr << "[WARNING] request: (" << row << ", " << col << ")" << std::endl;
-        std::cerr << "[WARNING] but the size is: " << this->shape_[0] << "x" << this->shape_[1] << std::endl;
-        return NAN;
+        std::cerr << "[ERROR] Out-of-range access to a matrix" << std::endl;
+        std::cerr << "[ERROR] request: (" << row << ", " << col << ")" << std::endl;
+        std::cerr << "[ERROR] but the size is: " << this->shape_[0] << "x" << this->shape_[1] << std::endl;
+        abort();
     }
     return value_[row * shape_[1] + col];
 }
@@ -34,10 +34,10 @@ Complex& CMatrix::operator[](int index) {
 }
 const Complex& CMatrix::operator[](int index) const {
     if (index < 0 || this->value_.size() <= index) {
-        std::cerr << "[WARNING] Out-of-range access to a matrix" << std::endl;
-        std::cerr << "[WARNING] request: [" << index << "]" << std::endl;
-        std::cerr << "[WARNING] but the size is: " << this->value_.size() << std::endl;
-        return NAN;
+        std::cerr << "[ERROR] Out-of-range access to a matrix" << std::endl;
+        std::cerr << "[ERROR] request: [" << index << "]" << std::endl;
+        std::cerr << "[ERROR] but the size is: " << this->value_.size() << std::endl;
+        abort();
     }
     return value_[index];
 }
