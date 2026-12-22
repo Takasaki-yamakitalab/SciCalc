@@ -95,7 +95,7 @@ class SciCalc {
     int set_angular_unit(int unit);
     int get_angular_unit();
     std::string rm_spaces(const std::string& src);
-    Complex calc(const std::string& formula);
+    Complex calc(const std::string& formula, const bool reload_ans = true);
     std::string expand(const std::string& formula);
     std::string factorize(const std::string& formula);
     std::string calc_string(const std::string& formula, const int precision = 12);

@@ -102,16 +102,16 @@ CMatrix CMatrix::make(std::string formula, SciCalc& calc) {
         for (int j = 0; j < m - 1; j++) {
             size_t pos = formula.find(',');
             if (pos == std::string::npos) return CMatrix();
-            ret(i, j) = calc.calc(formula.substr(0, pos));
+            ret(i, j) = calc.calc(formula.substr(0, pos), false);
             formula = formula.substr(pos + 1);
         }
         if (i == n - 1) break;
         size_t pos = formula.find(';');
         if (pos == std::string::npos) return CMatrix();
-        ret(i, m - 1) = calc.calc(formula.substr(0, pos));
+        ret(i, m - 1) = calc.calc(formula.substr(0, pos), false);
         formula = formula.substr(pos + 1);
     }
-    ret(n - 1, m - 1) = calc.calc(formula);
+    ret(n - 1, m - 1) = calc.calc(formula, false);
     return ret;
 }
 

@@ -91,14 +91,16 @@ std::string SciCalc::rm_spaces(const std::string& src) {
     return dst;
 }
 
-Complex SciCalc::calc(const std::string& formula) {
+Complex SciCalc::calc(const std::string& formula, const bool reload_ans) {
     m_var_id_stack.clear();
     std::string buff = rm_spaces(formula);
     if (is_debug) std::cout << "[DEBUG] formula: " << buff << std::endl;
     this->ast_cache = parse(buff);
     Complex ans = evaluate_node(this->ast_cache);
-    assign_memory("preans", get_memory("ans"));
-    assign_memory("ans", ans);
+    if (reload_ans) {
+        assign_memory("preans", get_memory("ans"));
+        assign_memory("ans", ans);
+    }
     assign_memory("~radian", convert_angular_unit(1.0, RADIAN, this->angular_unit));
     assign_memory("~degree", convert_angular_unit(1.0, DEGREE, this->angular_unit));
     assign_memory("~gradian", convert_angular_unit(1.0, GRADIAN, this->angular_unit));
