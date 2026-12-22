@@ -30,6 +30,8 @@ class CMatrix {
 
     Complex& operator()(int row, int col);
     const Complex& operator()(int row, int col) const;
+    Complex& operator[](int index);
+    const Complex& operator[](int index) const;
 
     CMatrix get_row(int row) const;
     CMatrix get_col(int col) const;

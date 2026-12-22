@@ -23,6 +23,24 @@ const Complex& CMatrix::operator()(int row, int col) const {
     }
     return value_[row * shape_[1] + col];
 }
+Complex& CMatrix::operator[](int index) {
+    if (index < 0 || this->value_.size() <= index) {
+        std::cerr << "[ERROR] Out-of-range access to a matrix" << std::endl;
+        std::cerr << "[ERROR] request: [" << index << "]" << std::endl;
+        std::cerr << "[ERROR] but the size is: " << this->value_.size() << std::endl;
+        abort();
+    }
+    return value_[index];
+}
+const Complex& CMatrix::operator[](int index) const {
+    if (index < 0 || this->value_.size() <= index) {
+        std::cerr << "[WARNING] Out-of-range access to a matrix" << std::endl;
+        std::cerr << "[WARNING] request: [" << index << "]" << std::endl;
+        std::cerr << "[WARNING] but the size is: " << this->value_.size() << std::endl;
+        return NAN;
+    }
+    return value_[index];
+}
 
 CMatrix CMatrix::operator-() const {
     CMatrix ret(*this);
