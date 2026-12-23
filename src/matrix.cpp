@@ -5,16 +5,16 @@
 
 namespace sci_calc {
 
-static CMatrix det_impl(const CMatrix& x) {
+static Complex det_impl(const CMatrix& x) {
     int rows = x.rows();
     int cols = x.cols();
-    if (rows != cols) return CMatrix();
-    if (rows == 1) return x;
-    CMatrix ret(rows - 1, cols - 1);
+    if (rows != cols) return NAN;
+    if (rows == 1) return x(0, 0);
+    CMatrix temp(rows - 1, cols - 1);
     for (int i = 0; i < rows; i++) {
-        ret += (i % 2 == 0 ? 1.0 : -1.0) * x(i, 0) * x.submat(i, 0);
+        temp += (i % 2 == 0 ? 1.0 : -1.0) * x(i, 0) * x.submat(i, 0);
     }
-    return ret;
+    return det_impl(temp);
 }
 static Complex conjugate(Complex c) {
     return {c.real(), -c.imag()};
@@ -217,7 +217,7 @@ CMatrix CMatrix::submat(int row, int col) const {
     return ret;
 }
 Complex CMatrix::det() const {
-    return det_impl(*this)(0, 0);
+    return det_impl(*this);
 }
 CMatrix CMatrix::transpose() const {
     CMatrix ret(this->cols(), this->rows());
