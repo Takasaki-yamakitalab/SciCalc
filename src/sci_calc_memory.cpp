@@ -1,7 +1,8 @@
-#include "SciCalc/sci_calc.hpp"
 #include <algorithm>
 #include <exception>
 #include <fstream>
+#include "SciCalc/core.hpp"
+#include "SciCalc/tools.hpp"
 
 namespace sci_calc {
 int SciCalc::set_memory() {

@@ -1,5 +1,5 @@
 #include <iostream>
-#include "../include/SciCalc/matrix.hpp"
+#include "../include/SciCalc/core.hpp"
 
 int main(void) {
     sci_calc::CMatrix A(3, 3);
@@ -20,7 +20,7 @@ int main(void) {
         std::cout << ">> ";
         std::cin >> buff;
         if (buff == "end" || buff == "exit") break;
-        std::cout << sci_calc::CMatrix::make(buff, calc) << std::endl;
+        std::cout << calc.make_matrix(buff) << std::endl;
     }
     return 0;
 }

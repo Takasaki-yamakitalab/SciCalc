@@ -1,9 +1,8 @@
 #include <stdexcept>
-#include "SciCalc/sci_calc.hpp"
-#include "SciCalc/sci_calc_define.hpp"
 #include <iostream>
 #include <string>
 #include <CppTools/cpp_tools_binary.hpp>
+#include "SciCalc/core.hpp"
 
 namespace sci_calc {
 int64_t get_raw(double x) {
@@ -15,16 +14,59 @@ double raw2double(int64_t raw) {
     return *(double*)p;
 }
 
+void saveString(std::ostream& os, const std::string& str) {
+    cpp_tools::writeBinary(os, static_cast<uint32_t>(str.size()));
+    for (size_t i = 0; i < str.size(); i++) {
+        cpp_tools::writeBinary(os, static_cast<char>(str[i]));
+    }
+}
+std::string loadString(std::istream& is) {
+    uint32_t str_size;
+    cpp_tools::readBinary(is, str_size);
+    if (str_size > 1000000) throw std::runtime_error("Too long string");
+    std::string str;
+    for (size_t i = 0; i < str_size; i++) {
+        char c;
+        cpp_tools::readBinary(is, c);
+        str += c;
+    }
+    return str;
+}
+void saveComplex(std::ostream& os, const Complex& c) {
+    cpp_tools::writeBinary(os, c.real());
+    cpp_tools::writeBinary(os, c.imag());
+}
+Complex loadComplex(std::istream& is) {
+    double real, imag;
+    cpp_tools::readBinary(is, real);
+    cpp_tools::readBinary(is, imag);
+    return {real, imag};
+}
+void saveCMatrix(std::ostream& os, const CMatrix& mat) {
+    cpp_tools::writeBinary(os, (int32_t)mat.rows());
+    cpp_tools::writeBinary(os, (int32_t)mat.cols());
+    for (int i = 0; i < mat.rows() * mat.cols(); i++) {
+        saveComplex(os, mat[i]);
+    }
+}
+CMatrix loadCMatrix(std::istream& is) {
+    int32_t rows, cols;
+    cpp_tools::readBinary(is, rows);
+    cpp_tools::readBinary(is, cols);
+    CMatrix ret(rows, cols);
+    for (int i = 0; i < rows * cols; i++) {
+        ret[i] = loadComplex(is);
+    }
+    return ret;
+}
+
 void saveNode(std::ostream& os, const Node& node) {
     cpp_tools::writeBinary(os, node.type);
     cpp_tools::writeBinary(os, static_cast<int32_t>(node.id));
-    double real = node.value.real();
-    double imag = node.value.imag();
-    cpp_tools::writeBinary(os, real);
-    cpp_tools::writeBinary(os, imag);
-    cpp_tools::writeBinary(os, node.shape[0]);
-    cpp_tools::writeBinary(os, node.shape[1]);
-    uint64_t children_num = node.children.size();
+    saveComplex(os, node.value);
+    cpp_tools::writeBinary(os, static_cast<int32_t>(node.shape[0]));
+    cpp_tools::writeBinary(os, static_cast<int32_t>(node.shape[1]));
+    uint32_t children_num = node.children.size();
     cpp_tools::writeBinary(os, children_num);
     for (const auto& child : node.children) {
         if (!child) throw std::runtime_error("Null child node");
@@ -38,32 +80,43 @@ NodePtr loadNode(std::istream& is, const uint32_t version) {
     int32_t id;
     cpp_tools::readBinary(is, id);
     node->id = id;
-    double real, imag;
-    cpp_tools::readBinary(is, real);
-    cpp_tools::readBinary(is, imag);
-    node->value = Complex(real, imag);
-    int rows = 1;
-    int cols = 1;
+    node->value = loadComplex(is);
+    int32_t rows = 1;
+    int32_t cols = 1;
     if (version >= 2) {
         cpp_tools::readBinary(is, rows);
         cpp_tools::readBinary(is, cols);
     }
     node->shape[0] = rows;
     node->shape[1] = cols;
-    uint64_t children_num;
+    uint32_t children_num;
     cpp_tools::readBinary(is, children_num);
     if (children_num > 1000000) throw std::runtime_error("Too many children");
     node->children.reserve(children_num);
-    for (uint64_t i = 0; i < children_num; i++) {
+    for (uint32_t i = 0; i < children_num; i++) {
         node->children.emplace_back(loadNode(is, version));
     }
     node->hash = SciCalc::node_hash(node.get());
     return node;
 }
 
+void saveOriginalFunc(std::ostream& os, const OriginalFunc& func) {
+    if (!func.content) throw std::invalid_argument("Null root node");
+
+    saveString(os, func.name);
+
+    const uint32_t VAR_ID_SIZE = func.var_id.size();
+    cpp_tools::writeBinary(os, VAR_ID_SIZE);
+    for (const int& i : func.var_id) {
+        cpp_tools::writeBinary(os, static_cast<int32_t>(i));
+    }
+
+    saveNode(os, *func.content);
+}
+
 void saveOriginalFunctions(std::ostream& os, const std::unordered_map<int, OriginalFunc>& functions) {
     constexpr uint32_t MAGIC = 0x41535442;  // ASTB
-    constexpr uint32_t VERSION = 1;
+    constexpr uint32_t VERSION = 2;
 
     cpp_tools::writeBinary(os, MAGIC);
     cpp_tools::writeBinary(os, VERSION);
@@ -77,22 +130,20 @@ void saveOriginalFunctions(std::ostream& os, const std::unordered_map<int, Origi
     }
 }
 
-void saveOriginalFunc(std::ostream& os, const OriginalFunc& func) {
-    if (!func.content) throw std::invalid_argument("Null root node");
+OriginalFunc loadOriginalFunc(std::istream &is, const uint32_t version) {
+    std::string name = loadString(is);
 
-    const size_t NAME_SIZE = func.name.size();
-    cpp_tools::writeBinary(os, NAME_SIZE);
-    for (const char& c : func.name) {
-        cpp_tools::writeBinary(os, c);
+    uint32_t var_id_size;
+    cpp_tools::readBinary(is, var_id_size);
+    if (var_id_size > 1000000) throw std::runtime_error("Too long var_id");
+    std::vector<int> var_id;
+    for (size_t i = 0; i < var_id_size; i++) {
+        int32_t id;
+        cpp_tools::readBinary(is, id);
+        var_id.push_back(id);
     }
 
-    const size_t VAR_ID_SIZE = func.var_id.size();
-    cpp_tools::writeBinary(os, VAR_ID_SIZE);
-    for (const int& i : func.var_id) {
-        cpp_tools::writeBinary(os, i);
-    }
-
-    saveNode(os, *func.content);
+    return OriginalFunc(name, var_id, loadNode(is, version));
 }
 
 std::unordered_map<int, OriginalFunc> loadOriginalFunctions(std::istream& is) {
@@ -102,60 +153,31 @@ std::unordered_map<int, OriginalFunc> loadOriginalFunctions(std::istream& is) {
     if (magic != 0x41535442) throw std::runtime_error("invalid AST file");
     if (version != 1 && version != 2) throw std::runtime_error("Unsupported AST version");
 
-    size_t func_size;
+    uint32_t func_size;
     cpp_tools::readBinary(is, func_size);
     if (func_size > 1000000) throw std::runtime_error("Too many functions");
 
     std::unordered_map<int, OriginalFunc> ret;
     for (size_t i = 0; i < func_size; i++) {
-        int id;
+        int32_t id;
         cpp_tools::readBinary(is, id);
         ret[id] = loadOriginalFunc(is, version);
     }
     return ret;
 }
 
-OriginalFunc loadOriginalFunc(std::istream &is, const uint32_t version) {
-    size_t name_size;
-    cpp_tools::readBinary(is, name_size);
-    if (name_size > 1000000) throw std::runtime_error("Too long name (" + std::to_string(name_size) + ")");
-    std::string name;
-    for (size_t i = 0; i < name_size; i++) {
-        char c;
-        cpp_tools::readBinary(is, c);
-        name += c;
-    }
-
-    size_t var_id_size;
-    cpp_tools::readBinary(is, var_id_size);
-    if (var_id_size > 1000000) throw std::runtime_error("Too long var_id");
-    std::vector<int> var_id;
-    for (size_t i = 0; i < var_id_size; i++) {
-        int id;
-        cpp_tools::readBinary(is, id);
-        var_id.push_back(id);
-    }
-
-    return OriginalFunc(name, var_id, loadNode(is, version));
-}
-
 void saveMemory(std::ostream& os, const Memory& mem) {
-    const size_t NAME_SIZE = mem.name.size();
-    cpp_tools::writeBinary(os, NAME_SIZE);
-    for (const char& c : mem.name) {
-        cpp_tools::writeBinary(os, c);
-    }
-    cpp_tools::writeBinary(os, mem.value.real());
-    cpp_tools::writeBinary(os, mem.value.imag());
+    saveString(os, mem.name);
+    saveComplex(os, mem.value);
 }
 
 void saveMemories(std::ostream& os, const std::vector<Memory>& mems) {
     constexpr uint32_t MAGIC = 0x4D454D42;  // MEMB
-    constexpr uint32_t VERSION = 1;
+    constexpr uint32_t VERSION = 2;
     cpp_tools::writeBinary(os, MAGIC);
     cpp_tools::writeBinary(os, VERSION);
 
-    const size_t NUM_MEMORIES = mems.size();
+    const uint32_t NUM_MEMORIES = mems.size();
     if (NUM_MEMORIES > 1000000) throw std::runtime_error("Too many memories");
     cpp_tools::writeBinary(os, NUM_MEMORIES);
     for (auto& m : mems) {
@@ -164,21 +186,9 @@ void saveMemories(std::ostream& os, const std::vector<Memory>& mems) {
 }
 
 Memory loadMemory(std::istream& is) {
-    size_t name_size;
-    cpp_tools::readBinary(is, name_size);
-    if (name_size > 1000000) throw std::runtime_error("Too long name (" + std::to_string(name_size) + ")");
-    std::string name;
-    for (size_t i = 0; i < name_size; i++) {
-        char c;
-        cpp_tools::readBinary(is, c);
-        name += c;
-    }
-
-    double real, imag;
-    cpp_tools::readBinary(is, real);
-    cpp_tools::readBinary(is, imag);
-
-    return Memory(name, {real, imag});
+    std::string name = loadString(is);
+    Complex value = loadComplex(is);
+    return Memory(name, value);
 }
 
 std::vector<Memory> loadMemories(std::istream& is) {
@@ -188,7 +198,7 @@ std::vector<Memory> loadMemories(std::istream& is) {
     if (magic != 0x4D454D42) throw std::runtime_error("invalid MEM file");
     if (version != 1) throw std::runtime_error("Unsupported MEM version");
 
-    size_t num_memories;
+    uint32_t num_memories;
     cpp_tools::readBinary(is, num_memories);
     if (num_memories > 1000000) throw std::runtime_error("Too many memories");
     std::vector<Memory> ret;

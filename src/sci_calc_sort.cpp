@@ -1,5 +1,5 @@
-#include "SciCalc/sci_calc.hpp"
 #include <algorithm>
+#include "SciCalc/core.hpp"
 
 namespace sci_calc {
 int SciCalc::sort_children(NodePtr& node) {

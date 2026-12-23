@@ -1,7 +1,7 @@
 #pragma once
 
-#include "sci_calc.hpp"
-#include "sci_calc_define.hpp"
+#include "./complex.hpp"
+#include <vector>
 
 namespace sci_calc {
 
@@ -20,7 +20,6 @@ class CMatrix {
     static CMatrix zeros(int rows, int cols);
     static CMatrix identity(int N);
     static CMatrix diag(const std::vector<Complex>& diag_elems);
-    static CMatrix make(std::string formula, SciCalc& calc);
 
     int rows() const;
     int cols() const;

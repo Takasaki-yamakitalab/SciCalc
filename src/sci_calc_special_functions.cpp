@@ -1,6 +1,5 @@
-#include "SciCalc/sci_calc.hpp"
-#include "SciCalc/sci_calc_define.hpp"
 #include <cmath>
+#include "SciCalc/core.hpp"
 
 namespace sci_calc {
 int SciCalc::set_integral_N(int N) {

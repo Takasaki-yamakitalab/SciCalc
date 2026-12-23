@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <cmath>
-#include "SciCalc/sci_calc.hpp"
-#include "SciCalc/sci_calc_define.hpp"
+#include "SciCalc/core.hpp"
 
 namespace sci_calc {
 int SciCalc::count_bracket(char c) {
@@ -196,6 +195,12 @@ NodePtr SciCalc::parse(std::string& left) {
             node->hash = node_hash(node.get());
             return node;
             break;
+        case '[':
+            parse_matrix(left, node);
+            optimize_node(node);
+            node->hash = node_hash(node.get());
+            return node;
+            break;
         default:
             break;
     }
@@ -273,6 +278,49 @@ int SciCalc::parse_numbers(std::string& formula, NodePtr& node) {
     }
     if (index == formula.size()) return 0;
     return -1;
+}
+
+int SciCalc::parse_matrix(std::string &formula, NodePtr &node) {
+    node->type = ND_MATRIX;
+    int rows = 0;
+    int elem_cnt = 0;
+    size_t head = 1;
+    size_t cursor = 1;
+    int depth = 0;
+    for (; cursor < formula.size(); cursor++) {
+        if (formula[cursor] == '[') {
+            depth++;
+        }
+        if (formula[cursor] == ',') {
+            std::string elem = formula.substr(head, cursor - head);
+            node->children.push_back(parse(elem));
+            head = cursor + 1;
+            elem_cnt++;
+        }
+        if (formula[cursor] == ';') {
+            std::string elem = formula.substr(head, cursor - head);
+            node->children.push_back(parse(elem));
+            head = cursor + 1;
+            elem_cnt++;
+            rows++;
+        }
+        if (formula[cursor] == ']') {
+            if (depth == 0) {
+                std::string elem = formula.substr(head, cursor - head);
+                node->children.push_back(parse(elem));
+                head = cursor + 1;
+                elem_cnt++;
+                rows++;
+                break;
+            }
+            depth--;
+        }
+    }
+    node->shape[0] = rows;
+    node->shape[1] = elem_cnt / rows;
+
+    formula = formula.substr(cursor + 1);
+    return 0;
 }
 
 Complex SciCalc::evaluate_node(const NodePtr& node) {

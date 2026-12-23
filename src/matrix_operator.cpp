@@ -1,7 +1,7 @@
 #include <corecrt_terminate.h>
 #include <iostream>
 #include "SciCalc/matrix.hpp"
-#include "SciCalc/sci_calc_define.hpp"
+#include "SciCalc/tools.hpp"
 
 namespace sci_calc {
 
@@ -23,6 +23,7 @@ const Complex& CMatrix::operator()(int row, int col) const {
     }
     return value_[row * shape_[1] + col];
 }
+
 Complex& CMatrix::operator[](int index) {
     if (index < 0 || this->value_.size() <= index) {
         std::cerr << "[ERROR] Out-of-range access to a matrix" << std::endl;
@@ -141,6 +142,7 @@ CMatrix operator/(const CMatrix& lhs, Complex rhs) {
     }
     return ret;
 }
+
 std::ostream& operator<<(std::ostream& os, const CMatrix& mat) {
     std::vector<std::vector<std::string>> buff;
     size_t length = 0;

@@ -1,51 +1,18 @@
-#ifndef SCI_CALC_HPP
-#define SCI_CALC_HPP
+#pragma once
 
 #include <Polynomial/monomial_order.hpp>
 #include <string>
-#include <unordered_map>
 #include <vector>
 #include <Polynomial/polynomial.hpp>
-#include "./sci_calc_define.hpp"
+#include "./defines.hpp"
+#include "./complex.hpp"
+#include "./matrix.hpp"
+#include "./memory.hpp"
+#include "./mathfunc.hpp"
+#include "./specialfunc.hpp"
+#include "./originalfunc.hpp"
 
 namespace sci_calc {
-
-// sci_calc_csv.cpp
-std::vector<std::vector<std::string>> read_csv(const std::string& fname);
-int write_csv(const std::string& fname, const std::vector<std::vector<std::string>>& dat);
-
-// sci_calc_tools.cpp
-int64_t get_raw(double x);
-double raw2double(int64_t raw);
-void saveNode(std::ostream& os, const Node& node);
-NodePtr loadNode(std::istream& is, const uint32_t version);
-void saveOriginalFunctions(std::ostream& os, const std::unordered_map<int, OriginalFunc>& func);
-void saveOriginalFunc(std::ostream& os, const OriginalFunc& func);
-std::unordered_map<int, OriginalFunc> loadOriginalFunctions(std::istream& is);
-OriginalFunc loadOriginalFunc(std::istream& is, const uint32_t version);
-void saveMemory(std::ostream& os, const Memory& mem);
-void saveMemories(std::ostream& os, const std::vector<Memory>& mems);
-Memory loadMemory(std::istream& is);
-std::vector<Memory> loadMemories(std::istream& is);
-void formatMemories(std::vector<Memory>& mems);
-bool is_alphabet(const char c);
-bool is_operator(const char c);
-bool is_open_bracket(const char c);
-bool is_close_bracket(const char c);
-bool is_bracket(const char c);
-bool ends_with_alphabet(const std::string& buff);
-bool ends_with_operator(const std::string& buff);
-bool ends_with_open_bracket(const std::string& buff);
-bool ends_with_close_bracket(const std::string& buff);
-bool ends_with_bracket(const std::string& buff);
-bool ends_with_delimiter(const std::string& buff);
-bool ends_with(const std::string& buff, const char c);
-Complex convert2radian(Complex x, int unit);
-Complex convert2degree(Complex x, int unit);
-Complex convert2gradian(Complex x, int unit);
-Complex convert_angular_unit(Complex x, int unit, int dst_unit);
-std::string to_string_g(const double value, const int precision = 12);
-std::string to_string_g(const Complex value, const int precision = 12, const bool use_break = true);
 
 class SciCalc {
    private:
@@ -96,6 +63,7 @@ class SciCalc {
     int get_angular_unit();
     std::string rm_spaces(const std::string& src);
     Complex calc(const std::string& formula, const bool reload_ans = true);
+    CMatrix calc_matrix(const std::string& formula);
     std::string expand(const std::string& formula);
     std::string factorize(const std::string& formula);
     std::string calc_string(const std::string& formula, const int precision = 12);
@@ -110,8 +78,9 @@ class SciCalc {
     NodePtr parse(std::string& formula);
     int parse_special_func_args(std::string& func, NodePtr& node);
     int parse_numbers(std::string& formula, NodePtr& node);
+    int parse_matrix(std::string& formula, NodePtr& node);
     Complex evaluate_node(const NodePtr& node);
-    NodePtr evaluate_node2(const NodePtr& node);
+    CMatrix evaluate_node_matrix(const NodePtr& node);
 
     // sci_calc_optimize.cpp
     bool is_equal(const Node* a, const Node* b);
@@ -203,7 +172,9 @@ class SciCalc {
     std::vector<Memory>& memories() { return this->m_memory; }
     std::vector<MathFunc>& math_functions() { return this->m_functions; }
     std::vector<SpecialFunc>& special_functions() { return this->m_special_functions; }
+
+    // sci_calc_matrix.cpp
+    CMatrix make_matrix(std::string formula);
 };
 
 }  // namespace sci_calc
-#endif

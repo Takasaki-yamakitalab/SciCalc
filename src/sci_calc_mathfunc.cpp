@@ -1,6 +1,7 @@
 #include <cmath>
 #include <stdio.h>
-#include "SciCalc/sci_calc.hpp"
+#include "SciCalc/core.hpp"
+#include "SciCalc/tools.hpp"
 
 namespace sci_calc {
 int SciCalc::set_math_func_list() {

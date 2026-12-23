@@ -1,7 +1,6 @@
-#include "SciCalc/matrix.hpp"
 #include <initializer_list>
-#include "SciCalc/sci_calc.hpp"
-#include "SciCalc/sci_calc_define.hpp"
+#include <iostream>
+#include "SciCalc/matrix.hpp"
 
 namespace sci_calc {
 
@@ -18,13 +17,6 @@ static Complex det_impl(const CMatrix& x) {
 }
 static Complex conjugate(Complex c) {
     return {c.real(), -c.imag()};
-}
-static std::vector<Complex> conjugate(const std::vector<Complex>& v) {
-    std::vector<Complex> ret(v);
-    for (size_t i = 0; i < v.size(); i++) {
-        ret[i] = { v[i].real(), -v[i].imag() };
-    }
-    return ret;
 }
 static Complex inner_product(const std::vector<Complex>& a, const std::vector<Complex>& b) {
     if (a.size() != b.size()) return 0.0;
@@ -81,37 +73,6 @@ CMatrix CMatrix::diag(const std::vector<Complex>& diag_elems) {
     for (int i = 0; i < diag_elems.size(); i++) {
         ret(i, i) = diag_elems[i];
     }
-    return ret;
-}
-CMatrix CMatrix::make(std::string formula, SciCalc& calc) {
-    if (formula[0] != '[' || formula.back() != ']') return CMatrix();
-    formula.erase(0, 1);
-    formula.pop_back();
-    int n = 1;
-    int elems = 1;
-    for (char& c : formula) {
-        if (c == ',') elems++;
-        if (c == ';') {
-            elems++;
-            n++;
-        }
-    }
-    int m = elems / n;
-    CMatrix ret(n, m);
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < m - 1; j++) {
-            size_t pos = formula.find(',');
-            if (pos == std::string::npos) return CMatrix();
-            ret(i, j) = calc.calc(formula.substr(0, pos), false);
-            formula = formula.substr(pos + 1);
-        }
-        if (i == n - 1) break;
-        size_t pos = formula.find(';');
-        if (pos == std::string::npos) return CMatrix();
-        ret(i, m - 1) = calc.calc(formula.substr(0, pos), false);
-        formula = formula.substr(pos + 1);
-    }
-    ret(n - 1, m - 1) = calc.calc(formula, false);
     return ret;
 }
 
