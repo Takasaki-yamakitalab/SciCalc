@@ -344,6 +344,11 @@ Complex SciCalc::evaluate_node(const NodePtr& node) {
         else if (node->children.size() == 3) return evaluate_node(node->children[2]);
         else return 0.0;
     }
+    if (node->type == ND_MATRIX) {
+        CMatrix ret = evaluate_node_matrix(node);
+        if (ret.is_scalar()) return ret(0, 0);
+        else return 0.0;
+    }
     if (node->type == ND_OPE) {
         if (node->id == OP_EQ)
             return evaluate_node(node->children[0]) == evaluate_node(node->children[1]) ? 1.0 : 0.0;
@@ -374,5 +379,86 @@ Complex SciCalc::evaluate_node(const NodePtr& node) {
                             evaluate_node(node->children[1]));
     }
     return 0.0;
+}
+
+CMatrix SciCalc::evaluate_node_matrix(const NodePtr& node) {
+    if (node == NULL) return CMatrix(0.0);
+    if (node->type == ND_NUM) return CMatrix(node->value);
+    if (node->type == ND_VAR) return m_matrix_memory[node->id];
+    if (node->type == ND_MATH_FUNC) {
+        CMatrix arg = evaluate_node_matrix(node->children[0]);
+        if (arg.rows() == 1 && arg.cols() == 1) return m_functions[node->id].calc(arg(0,0));
+    }
+    if (node->type == ND_SPECIAL_FUNC)
+        return m_special_functions[node->id].calc(node->children);
+    if (node->type == ND_ASSIGN) {
+        if (node->children[0]->type != ND_VAR || node->children.size() != 2) {
+            fprintf(stderr, "Failed to assign.\n");
+            return CMatrix(NAN);
+        }
+        return m_matrix_memory[node->children[0]->id] = evaluate_node_matrix(node->children[1]);
+    }
+    if (node->type == ND_IFELSE) {
+        if (evaluate_node_matrix(node->children[0]).is_zero()) return evaluate_node_matrix(node->children[1]);
+        else if (node->children.size() == 3) return evaluate_node_matrix(node->children[2]);
+        else return CMatrix(0.0);
+    }
+    if (node->type == ND_MATRIX) {
+        CMatrix ret(node->shape[0], node->shape[1]);
+        for (int i = 0; i < node->shape[0] * node->shape[1]; i++) {
+            CMatrix elem = evaluate_node_matrix(node->children[i]);
+            if (elem.is_scalar()) ret[i] = elem(0, 0);
+        }
+        return ret;
+    }
+    if (node->type == ND_OPE) {
+        if (node->id == OP_EQ)
+            return evaluate_node_matrix(node->children[0]) == evaluate_node_matrix(node->children[1]) ? CMatrix(1.0) : CMatrix(0.0);
+        if (node->id == OP_NEQ)
+            return evaluate_node_matrix(node->children[0]) != evaluate_node_matrix(node->children[1]) ? CMatrix(1.0) : CMatrix(0.0);
+        if (node->id == OP_GT) {
+            CMatrix lhs = evaluate_node_matrix(node->children[0]);
+            CMatrix rhs = evaluate_node_matrix(node->children[1]);
+            if (lhs.is_scalar() && rhs.is_scalar())
+                return lhs(0, 0).real() > rhs(0, 0).real() ? CMatrix(1.0) : CMatrix(0.0);
+        }
+        if (node->id == OP_LT) {
+            CMatrix lhs = evaluate_node_matrix(node->children[0]);
+            CMatrix rhs = evaluate_node_matrix(node->children[1]);
+            if (lhs.is_scalar() && rhs.is_scalar())
+                return lhs(0, 0).real() < rhs(0, 0).real() ? CMatrix(1.0) : CMatrix(0.0);
+        }
+        if (node->id == OP_GEQ) {
+            CMatrix lhs = evaluate_node_matrix(node->children[0]);
+            CMatrix rhs = evaluate_node_matrix(node->children[1]);
+            if (lhs.is_scalar() && rhs.is_scalar())
+                return lhs(0, 0).real() >= rhs(0, 0).real() ? CMatrix(1.0) : CMatrix(0.0);
+        }
+        if (node->id == OP_LEQ) {
+            CMatrix lhs = evaluate_node_matrix(node->children[0]);
+            CMatrix rhs = evaluate_node_matrix(node->children[1]);
+            if (lhs.is_scalar() && rhs.is_scalar())
+                return lhs(0, 0).real() <= rhs(0, 0).real() ? CMatrix(1.0) : CMatrix(0.0);
+        }
+        if (node->id == OP_ADD)
+            return evaluate_node_matrix(node->children[0]) + evaluate_node_matrix(node->children[1]);
+        if (node->id == OP_SUB)
+            return evaluate_node_matrix(node->children[0]) - evaluate_node_matrix(node->children[1]);
+        if (node->id == OP_MUL)
+            return evaluate_node_matrix(node->children[0]) * evaluate_node_matrix(node->children[1]);
+        if (node->id == OP_DIV) {
+            CMatrix lhs = evaluate_node_matrix(node->children[0]);
+            CMatrix rhs = evaluate_node_matrix(node->children[1]);
+            if (rhs.is_scalar())
+                return lhs / rhs(0, 0);
+        }
+        if (node->id == OP_POW) {
+            CMatrix lhs = evaluate_node_matrix(node->children[0]);
+            CMatrix rhs = evaluate_node_matrix(node->children[1]);
+            if (rhs.is_scalar())
+                return lhs.pow(static_cast<int>(std::round(rhs(0, 0).real())));
+        }
+    }
+    return CMatrix(0.0);
 }
 }  // namespace sci_calc

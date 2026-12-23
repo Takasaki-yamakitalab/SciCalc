@@ -2,15 +2,12 @@
 #include <exception>
 #include <fstream>
 #include "SciCalc/core.hpp"
+#include "SciCalc/matrix.hpp"
 #include "SciCalc/tools.hpp"
 
 namespace sci_calc {
-int SciCalc::set_memory() {
-    return set_memory(m_path);
-}
-int SciCalc::save_memory() {
-    return save_memory(m_path);
-}
+int SciCalc::set_memory() { return set_memory(m_path); }
+int SciCalc::save_memory() { return save_memory(m_path); }
 int SciCalc::set_memory(const std::string& path) {
     std::ifstream ifs(path, std::ios::binary);
     if (ifs.is_open()) {
@@ -24,7 +21,6 @@ int SciCalc::set_memory(const std::string& path) {
     return 0;
 }
 int SciCalc::save_memory(const std::string& path) {
-
     if (is_debug) {
         std::vector<std::vector<std::string>> dat;
         for (auto& mem : m_memory) {
@@ -83,18 +79,32 @@ int SciCalc::get_memory_id(const std::string& name) {
     m_memory.emplace_back(name, 0.0);
     return id;
 }
-Complex SciCalc::get_memory(const std::string& name) {
-    return m_memory[get_memory_id(name)].value;
-}
+Complex SciCalc::get_memory(const std::string& name) { return m_memory[get_memory_id(name)].value; }
 Complex SciCalc::assign_memory(const std::string& name, Complex val) {
     m_memory[get_memory_id(name)].value = val;
     return val;
 }
 
-std::vector<Memory> SciCalc::get_all_memories() { return this->m_memory; }
-void SciCalc::load_memories(const std::vector<Memory>& mems) {
-    this->m_memory = mems;
+CMatrix SciCalc::get_memory_matrix(const std::string& name) {
+    int id = get_memory_id(name);
+    if (m_matrix_memory.count(id) == 0) {
+        m_matrix_memory[id] = CMatrix(m_memory[id].value);
+    }
+    return m_matrix_memory[id];
 }
+CMatrix SciCalc::assign_memory_matrix(const std::string& name, const CMatrix& mat) {
+    size_t prev_size = m_memory.size();
+    int id = get_memory_id(name);
+    m_matrix_memory[id] = mat;
+    if (m_memory.size() != prev_size && mat.is_scalar()) m_memory[id].value = mat(0, 0);
+    return mat;
+}
+
+std::vector<Memory> SciCalc::get_all_memories() { return this->m_memory; }
+void SciCalc::load_memories(const std::vector<Memory>& mems) { this->m_memory = mems; }
+
+std::unordered_map<int, CMatrix> SciCalc::get_all_matrix_memories() { return this->m_matrix_memory; }
+void SciCalc::load_matrix_memories(const std::unordered_map<int, CMatrix>& mems) { this->m_matrix_memory = mems; }
 
 int SciCalc::list_var_id(int id) {
     for (int i : this->m_var_id_stack) {
@@ -102,9 +112,7 @@ int SciCalc::list_var_id(int id) {
     }
     this->m_var_id_stack.push_back(id);
 
-    auto sort_var_id = [&](int& a, int& b) -> bool {
-        return m_memory[a].name < m_memory[b].name;
-    };
+    auto sort_var_id = [&](int& a, int& b) -> bool { return m_memory[a].name < m_memory[b].name; };
     std::sort(m_var_id_stack.begin(), m_var_id_stack.end(), sort_var_id);
 
     return 1;

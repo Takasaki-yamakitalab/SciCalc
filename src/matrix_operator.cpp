@@ -61,13 +61,15 @@ CMatrix& CMatrix::operator/=(Complex c) { return *this = *this / c; }
 
 CMatrix operator+(Complex lhs, const CMatrix& rhs) {
     CMatrix ret(rhs);
-    for (auto it : ret.value_) {
-        it += lhs;
+    for (size_t i = 0; i < ret.value_.size(); i++) {
+        ret[i] += lhs;
     }
     return ret;
 }
 CMatrix operator+(const CMatrix& lhs, Complex rhs) { return rhs + lhs; }
 CMatrix operator+(const CMatrix& lhs, const CMatrix& rhs) {
+    if (lhs.is_scalar()) return lhs(0, 0) + rhs;
+    if (rhs.is_scalar()) return lhs + rhs(0, 0);
     if (lhs.shape_[0] != rhs.shape_[0] || lhs.shape_[1] != rhs.shape_[1]) {
         std::cerr << "[ERROR] Addition of matrices of different sizes" << std::endl;
         std::cerr << "[ERROR] (" << lhs.rows() << "x" << lhs.cols() << ") + (" << rhs.rows() << "x" << rhs.cols() << ")"
@@ -83,19 +85,21 @@ CMatrix operator+(const CMatrix& lhs, const CMatrix& rhs) {
 
 CMatrix operator-(Complex lhs, const CMatrix& rhs) {
     CMatrix ret(rhs);
-    for (auto it : ret.value_) {
-        it -= lhs;
+    for (size_t i = 0; i < ret.value_.size(); i++) {
+        ret[i] -= lhs;
     }
     return ret;
 }
 CMatrix operator-(const CMatrix& lhs, Complex rhs) {
     CMatrix ret(lhs);
-    for (auto it : ret.value_) {
-        it -= rhs;
+    for (size_t i = 0; i < ret.value_.size(); i++) {
+        ret[i] -= rhs;
     }
     return ret;
 }
 CMatrix operator-(const CMatrix& lhs, const CMatrix& rhs) {
+    if (lhs.is_scalar()) return lhs(0, 0) - rhs;
+    if (rhs.is_scalar()) return lhs - rhs(0, 0);
     if (lhs.shape_[0] != rhs.shape_[0] || lhs.shape_[1] != rhs.shape_[1]) {
         std::cerr << "[ERROR] Subtraction of matrices of different sizes" << std::endl;
         std::cerr << "[ERROR] (" << lhs.rows() << "x" << lhs.cols() << ") - (" << rhs.rows() << "x" << rhs.cols() << ")"
@@ -111,13 +115,15 @@ CMatrix operator-(const CMatrix& lhs, const CMatrix& rhs) {
 
 CMatrix operator*(Complex lhs, const CMatrix& rhs) {
     CMatrix ret(rhs);
-    for (auto it : ret.value_) {
-        it *= lhs;
+    for (size_t i = 0; i < ret.value_.size(); i++) {
+        ret[i] *= lhs;
     }
     return ret;
 }
 CMatrix operator*(const CMatrix& lhs, Complex rhs) { return rhs * lhs; }
 CMatrix operator*(const CMatrix& lhs, const CMatrix& rhs) {
+    if (lhs.is_scalar()) return lhs(0, 0) * rhs;
+    if (rhs.is_scalar()) return lhs * rhs(0, 0);
     if (lhs.cols() != rhs.rows()) {
         std::cerr << "[ERROR] Matrix multiplication with incompatible dimensions" << std::endl;
         std::cerr << "[ERROR] (" << lhs.rows() << "x" << lhs.cols() << ") * (" << rhs.rows() << "x" << rhs.cols() << ")"
@@ -128,7 +134,7 @@ CMatrix operator*(const CMatrix& lhs, const CMatrix& rhs) {
     for (int k = 0; k < lhs.cols(); k++) {
         for (int i = 0; i < ret.rows(); i++) {
             for (int j = 0; j < ret.cols(); j++) {
-                ret(i, j) = lhs(i, k) * rhs(k, j);
+                ret(i, j) += lhs(i, k) * rhs(k, j);
             }
         }
     }
@@ -137,8 +143,8 @@ CMatrix operator*(const CMatrix& lhs, const CMatrix& rhs) {
 
 CMatrix operator/(const CMatrix& lhs, Complex rhs) {
     CMatrix ret(lhs);
-    for (auto it : ret.value_) {
-        it /= rhs;
+    for (size_t i = 0; i < ret.value_.size(); i++) {
+        ret[i] /= rhs;
     }
     return ret;
 }
@@ -167,5 +173,17 @@ std::ostream& operator<<(std::ostream& os, const CMatrix& mat) {
         os << std::endl;
     }
     return os;
+}
+
+bool operator==(const CMatrix& lhs, const CMatrix& rhs) {
+    if (lhs.rows() != rhs.rows()) return false;
+    if (lhs.cols() != rhs.cols()) return false;
+    for (size_t i = 0; i < lhs.value_.size(); i++) {
+        if (lhs[i] != rhs[i]) return false;
+    }
+    return true;
+}
+bool operator!=(const CMatrix& lhs, const CMatrix& rhs) {
+    return !(lhs == rhs);
 }
 }  // namespace sci_calc

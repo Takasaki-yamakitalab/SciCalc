@@ -1,5 +1,5 @@
 #include <iostream>
-#include "../include/SciCalc/core.hpp"
+#include "../include/SciCalc/sci_calc.hpp"
 
 int main(void) {
     sci_calc::CMatrix A(3, 3);
@@ -13,6 +13,11 @@ int main(void) {
     A(2, 1) = 8;
     A(2, 2) = 9;
     std::cout << A << std::endl;
+    std::cout << A - 1.0 << std::endl;
+    sci_calc::CMatrix Q, R;
+    sci_calc::CMatrix::qr_decomposition(A, Q, R);
+    std::cout << Q << std::endl;
+    std::cout << R << std::endl;
     sci_calc::SciCalc calc;
     std::string buff;
     while(1) {
@@ -20,7 +25,7 @@ int main(void) {
         std::cout << ">> ";
         std::cin >> buff;
         if (buff == "end" || buff == "exit") break;
-        std::cout << calc.make_matrix(buff) << std::endl;
+        std::cout << calc.calc_matrix(buff) << std::endl;
     }
     return 0;
 }

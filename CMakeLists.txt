@@ -14,21 +14,28 @@ endif()
 find_package(Polynomial CONFIG REQUIRED)
 
 set(SRC
+    src/core.cpp
+    src/core_ast.cpp
+    src/core_expand.cpp
+    src/core_mathfunc.cpp
+    src/core_matrix.cpp
+    src/core_memory.cpp
+    src/core_optimize.cpp
+    src/core_polynomial.cpp
+    src/core_sort.cpp
+    src/core_special_functions.cpp
+    src/core_to_string.cpp
+    src/defines.cpp
+    src/mathfunc.cpp
     src/matrix.cpp
     src/matrix_operator.cpp
-    src/sci_calc_ast.cpp
-    src/sci_calc_csv.cpp
-    src/sci_calc_mathfunc.cpp
-    src/sci_calc_memory.cpp
-    src/sci_calc_optimize.cpp
-    src/sci_calc_special_functions.cpp
-    src/sci_calc_expand.cpp
-    src/sci_calc_to_string.cpp
-    src/sci_calc_tools.cpp
-    src/sci_calc_sort.cpp
-    src/sci_calc_define.cpp
-    src/sci_calc_polynomial.cpp
-    src/sci_calc.cpp)
+    src/memory.cpp
+    src/node.cpp
+    src/originalfunc.cpp
+    src/specialfunc.cpp
+    src/tools.cpp
+    src/tools_csv.cpp
+)
 
 if(MSVC)
     if(CMAKE_CXX_FLAGS MATCHES "/W[0-4]")

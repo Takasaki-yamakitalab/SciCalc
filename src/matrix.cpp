@@ -15,9 +15,7 @@ static Complex det_impl(const CMatrix& x) {
     }
     return det_impl(temp);
 }
-static Complex conjugate(Complex c) {
-    return {c.real(), -c.imag()};
-}
+static Complex conjugate(Complex c) { return {c.real(), -c.imag()}; }
 static Complex inner_product(const std::vector<Complex>& a, const std::vector<Complex>& b) {
     if (a.size() != b.size()) return 0.0;
     size_t n = a.size();
@@ -76,12 +74,8 @@ CMatrix CMatrix::diag(const std::vector<Complex>& diag_elems) {
     return ret;
 }
 
-int CMatrix::rows() const {
-    return shape_[0];
-}
-int CMatrix::cols() const {
-    return shape_[1];
-}
+int CMatrix::rows() const { return shape_[0]; }
+int CMatrix::cols() const { return shape_[1]; }
 bool CMatrix::is_empty() const {
     if (shape_[0] == 0 || shape_[1] == 0) return true;
     if (value_.size() == 0) return true;
@@ -94,6 +88,27 @@ bool CMatrix::is_zero() const {
     }
     return false;
 }
+bool CMatrix::is_scalar() const { return shape_[0] == 1 && shape_[1] == 1; }
+
+CMatrix CMatrix::pow(int n) const {
+    if (n == 1) return *this;
+    if (shape_[0] != shape_[1]) {
+        std::cerr << "[ERROR]" << std::endl;
+        abort();
+    }
+    if (n == 0) return CMatrix::identity(shape_[0]);
+    CMatrix ret = *this;
+    if (n < 0) {
+        n *= -1;
+        ret = ret.inv();
+    }
+    CMatrix x = ret;
+    for (int i = 1; i < n; i++) {
+        ret *= x;
+    }
+    return ret;
+}
+
 CMatrix CMatrix::get_row(int row) const {
     CMatrix ret(1, this->cols());
     for (int i = 0; i < ret.cols(); i++) {
@@ -199,11 +214,11 @@ CMatrix CMatrix::inv() const {
     CMatrix Q(N, N);
     CMatrix R(N, N);
     qr_decomposition(*this, Q, R);
-    CMatrix invR = CMatrix::zeros(N, N);
+    CMatrix invR(N, N);
     for (int j = N - 1; j >= 0; j--) {
         invR(j, j) = 1.0 / R(j, j);
         for (int i = j - 1; i >= 0; i--) {
-            invR(i, j) = -R(i, j + 1) * invR(i + 1, j);
+            invR(i, j) = -R(i, i + 1) * invR(i + 1, j);
             for (int k = i + 2; k <= j; k++) {
                 invR(i, j) += R(i, k) * invR(k, j);
             }

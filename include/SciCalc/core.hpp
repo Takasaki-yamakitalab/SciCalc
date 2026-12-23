@@ -35,6 +35,10 @@ class SciCalc {
     // key: function's id (index within m_memory)
     std::unordered_map<int, OriginalFunc> m_original_functions;
 
+    // list of the matrices (memory)
+    // key: matrix's id (index within m_memory)
+    std::unordered_map<int, CMatrix> m_matrix_memory;
+
     // list of variables that are treated as "variables"
     // variables not registered in this list will be expanded to constants
     std::vector<int> m_var_id_stack;
@@ -50,7 +54,7 @@ class SciCalc {
     bool auto_save = true;
 
    public:
-    // sci_calc.cpp
+    // core.cpp
     SciCalc();
     SciCalc(const std::string& path, bool save = true);
     SciCalc(int N, const std::string& path, bool save = true);
@@ -68,7 +72,7 @@ class SciCalc {
     std::string factorize(const std::string& formula);
     std::string calc_string(const std::string& formula, const int precision = 12);
 
-    // sci_calc_ast.cpp
+    // core_ast.cpp
     int count_bracket(char c);
     std::string rm_brackets_once(std::string& src);
     std::string rm_brackets(std::string& src);
@@ -82,7 +86,7 @@ class SciCalc {
     Complex evaluate_node(const NodePtr& node);
     CMatrix evaluate_node_matrix(const NodePtr& node);
 
-    // sci_calc_optimize.cpp
+    // core_optimize.cpp
     bool is_equal(const Node* a, const Node* b);
     uint32_t change_optimizer(const std::string& opt = "default");
     uint32_t add_optimizer(const std::string& opt);
@@ -97,7 +101,7 @@ class SciCalc {
     int optimize_div(NodePtr& node);
     int optimize_pow(NodePtr& node);
 
-    // sci_calc_mathfunc.cpp
+    // core_mathfunc.cpp
     int set_math_func_list();
     int add_math_func_to_list(const MathFunc& func);
     bool ends_with_math_func(const std::string& str);
@@ -108,7 +112,7 @@ class SciCalc {
     int permutation(int n, int r);
     int combination(int n, int r);
 
-    // sci_calc_memory.cpp
+    // core_memory.cpp
     int set_memory();
     int save_memory();
     int set_memory(const std::string& path);
@@ -117,11 +121,15 @@ class SciCalc {
     int get_memory_id(const std::string& name);
     Complex get_memory(const std::string& name);
     Complex assign_memory(const std::string& name, Complex val);
+    CMatrix get_memory_matrix(const std::string& name);
+    CMatrix assign_memory_matrix(const std::string& name, const CMatrix& mat);
     void load_memories(const std::vector<Memory>& mems);
     std::vector<Memory> get_all_memories();
+    void load_matrix_memories(const std::unordered_map<int, CMatrix>& mems);
+    std::unordered_map<int, CMatrix> get_all_matrix_memories();
     int list_var_id(int id);
 
-    // sci_calc_special_functions.cpp
+    // core_special_functions.cpp
     int set_integral_N(int N = DEFAULT_INTEGRAL_N);
     int set_special_func_list();
     int add_special_func_to_list(const SpecialFunc& func);
@@ -139,7 +147,7 @@ class SciCalc {
     Complex evaluate_cfunc_node(const std::vector<NodePtr>& children);
     Complex evaluate_abs_node(const std::vector<NodePtr>& children);
 
-    // sci_calc_expand.cpp
+    // core_expand.cpp
     int expand(NodePtr& node);
     int flatten_add(NodePtr& node);
     int flatten_mul(NodePtr& node);
@@ -147,7 +155,7 @@ class SciCalc {
     int cartesian_prod(const std::vector<std::vector<NodePtr>>& sets, std::vector<std::vector<NodePtr>>& dst,
                        std::vector<NodePtr>& cur, size_t depth);
 
-    // sci_calc_to_string.cpp
+    // core_to_string.cpp
     std::string to_string(const NodePtr& node);
     std::string number_to_string(const NodePtr& node);
     std::string special_func_to_string(const NodePtr& node);
@@ -156,12 +164,12 @@ class SciCalc {
     std::string to_string_g(const Complex value, const int precision = 12);
     std::string to_string_debug(const NodePtr& node);
 
-    // sci_calc_sort.cpp
+    // core_sort.cpp
     int sort_children(NodePtr& node);
     int sort_flatten_add(NodePtr& node);
     int sort_flatten_mul(NodePtr& node);
 
-    // sci_calc_polynomial.cpp
+    // core_polynomial.cpp
     polynomial::Monomial make_monomial(const NodePtr& node);
     polynomial::Polynomial<int64_t, polynomial::LexOrder> make_polynomial(const NodePtr& node);
     NodePtr poly2node(const polynomial::Polynomial<int64_t, polynomial::LexOrder>& poly);

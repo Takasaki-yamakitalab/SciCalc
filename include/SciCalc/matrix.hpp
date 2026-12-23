@@ -26,6 +26,9 @@ class CMatrix {
 
     bool is_empty() const;
     bool is_zero() const;
+    bool is_scalar() const;
+
+    CMatrix pow(int n) const;
 
     Complex& operator()(int row, int col);
     const Complex& operator()(int row, int col) const;
@@ -68,6 +71,9 @@ class CMatrix {
     friend CMatrix operator*(const CMatrix& lhs, const CMatrix& rhs);
     friend CMatrix operator/(const CMatrix& lhs, Complex rhs);
     friend std::ostream& operator<<(std::ostream& os, const CMatrix& mat);
+
+    friend bool operator==(const CMatrix& lhs, const CMatrix& rhs);
+    friend bool operator!=(const CMatrix& lhs, const CMatrix& rhs);
 
     static CMatrix vertcat(std::initializer_list<CMatrix> X);
     static CMatrix vertcat(const std::vector<CMatrix>& X);
