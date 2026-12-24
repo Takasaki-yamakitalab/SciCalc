@@ -1,7 +1,7 @@
 #include <corecrt_terminate.h>
 #include <iostream>
-#include "SciCalc/matrix.hpp"
-#include "SciCalc/tools.hpp"
+#include "../include/SciCalc/matrix.hpp"
+#include "../include/SciCalc/tools.hpp"
 
 namespace sci_calc {
 

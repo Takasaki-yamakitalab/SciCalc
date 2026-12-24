@@ -1,4 +1,4 @@
-#include "SciCalc/node.hpp"
+#include "../include/SciCalc/node.hpp"
 
 namespace sci_calc {
 

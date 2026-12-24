@@ -2,7 +2,7 @@
 #include <iostream>
 #include <string>
 #include <CppTools/cpp_tools_binary.hpp>
-#include "SciCalc/core.hpp"
+#include "../include/SciCalc/core.hpp"
 
 namespace sci_calc {
 int64_t get_raw(double x) {

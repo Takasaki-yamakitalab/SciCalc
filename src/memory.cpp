@@ -1,4 +1,4 @@
-#include "SciCalc/memory.hpp"
+#include "../include/SciCalc/memory.hpp"
 
 namespace sci_calc {
 

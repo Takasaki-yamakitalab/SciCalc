@@ -1,6 +1,6 @@
 #include <cmath>
 #include <algorithm>
-#include "SciCalc/core.hpp"
+#include "../include/SciCalc/core.hpp"
 
 namespace sci_calc {
 bool SciCalc::is_equal(const Node* a, const Node* b) {

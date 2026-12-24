@@ -1,9 +1,9 @@
 #include <algorithm>
 #include <exception>
 #include <fstream>
-#include "SciCalc/core.hpp"
-#include "SciCalc/matrix.hpp"
-#include "SciCalc/tools.hpp"
+#include "../include/SciCalc/core.hpp"
+#include "../include/SciCalc/matrix.hpp"
+#include "../include/SciCalc/tools.hpp"
 
 namespace sci_calc {
 int SciCalc::set_memory() { return set_memory(m_path); }

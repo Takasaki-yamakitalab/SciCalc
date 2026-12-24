@@ -3,7 +3,7 @@
 #include <Polynomial/factor.hpp>
 #include <cstdint>
 #include <memory>
-#include "SciCalc/core.hpp"
+#include "../include/SciCalc/core.hpp"
 
 namespace polynomial {
 

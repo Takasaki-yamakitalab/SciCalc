@@ -1,7 +1,7 @@
 #include <stdio.h>
-#include "SciCalc/core.hpp"
-#include "SciCalc/defines.hpp"
-#include "SciCalc/tools.hpp"
+#include "../include/SciCalc/core.hpp"
+#include "../include/SciCalc/defines.hpp"
+#include "../include/SciCalc/tools.hpp"
 
 namespace sci_calc {
 SciCalc::SciCalc() : is_debug(false) {

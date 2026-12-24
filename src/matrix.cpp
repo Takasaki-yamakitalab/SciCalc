@@ -1,6 +1,6 @@
 #include <initializer_list>
 #include <iostream>
-#include "SciCalc/matrix.hpp"
+#include "../include/SciCalc/matrix.hpp"
 
 namespace sci_calc {
 

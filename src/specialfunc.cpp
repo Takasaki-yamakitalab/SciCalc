@@ -1,4 +1,4 @@
-#include "SciCalc/specialfunc.hpp"
+#include "../include/SciCalc/specialfunc.hpp"
 
 namespace sci_calc {
 

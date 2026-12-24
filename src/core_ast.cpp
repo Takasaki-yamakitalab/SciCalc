@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <cmath>
-#include "SciCalc/core.hpp"
+#include "../include/SciCalc/core.hpp"
 
 namespace sci_calc {
 int SciCalc::count_bracket(char c) {
