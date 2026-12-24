@@ -4,8 +4,8 @@
 
 namespace sci_calc {
 int SciCalc::count_bracket(char c) {
-    if (c == '(' || c == '{') return 1;
-    if (c == ')' || c == '}') return -1;
+    if (c == '(' || c == '{' || c == '[') return 1;
+    if (c == ')' || c == '}' || c == ']') return -1;
     return 0;
 }
 
@@ -21,6 +21,7 @@ std::string SciCalc::rm_brackets_once(std::string& src) {
         fprintf(stderr, "[ERROR] Improper brackets.\n");
         return std::string();
     }
+    if (src[0] == '[') return src;  // DO NOT remove '[' or ']' (for matrix)
     src.erase(0, 1);
     src.erase(src.size() - 1, 1);
     return src;
@@ -293,13 +294,19 @@ int SciCalc::parse_matrix(std::string &formula, NodePtr &node) {
         }
         if (formula[cursor] == ',') {
             std::string elem = formula.substr(head, cursor - head);
-            node->children.push_back(parse(elem));
+            NodePtr temp = parse(elem);
+            optimize_node(temp);
+            temp->hash = node_hash(temp.get());
+            node->children.push_back(std::move(temp));
             head = cursor + 1;
             elem_cnt++;
         }
         if (formula[cursor] == ';') {
             std::string elem = formula.substr(head, cursor - head);
-            node->children.push_back(parse(elem));
+            NodePtr temp = parse(elem);
+            optimize_node(temp);
+            temp->hash = node_hash(temp.get());
+            node->children.push_back(std::move(temp));
             head = cursor + 1;
             elem_cnt++;
             rows++;
@@ -307,7 +314,10 @@ int SciCalc::parse_matrix(std::string &formula, NodePtr &node) {
         if (formula[cursor] == ']') {
             if (depth == 0) {
                 std::string elem = formula.substr(head, cursor - head);
-                node->children.push_back(parse(elem));
+                NodePtr temp = parse(elem);
+                optimize_node(temp);
+                temp->hash = node_hash(temp.get());
+                node->children.push_back(std::move(temp));
                 head = cursor + 1;
                 elem_cnt++;
                 rows++;
@@ -387,10 +397,10 @@ CMatrix SciCalc::evaluate_node_matrix(const NodePtr& node) {
     if (node->type == ND_VAR) return m_matrix_memory[node->id];
     if (node->type == ND_MATH_FUNC) {
         CMatrix arg = evaluate_node_matrix(node->children[0]);
-        if (arg.rows() == 1 && arg.cols() == 1) return m_functions[node->id].calc(arg(0,0));
+        if (arg.is_scalar()) return m_functions[node->id].calc(arg(0, 0));
     }
     if (node->type == ND_SPECIAL_FUNC)
-        return m_special_functions[node->id].calc(node->children);
+        return m_special_functions[node->id].calc_matrix(node->children);
     if (node->type == ND_ASSIGN) {
         if (node->children[0]->type != ND_VAR || node->children.size() != 2) {
             fprintf(stderr, "Failed to assign.\n");
@@ -456,7 +466,7 @@ CMatrix SciCalc::evaluate_node_matrix(const NodePtr& node) {
             CMatrix lhs = evaluate_node_matrix(node->children[0]);
             CMatrix rhs = evaluate_node_matrix(node->children[1]);
             if (rhs.is_scalar())
-                return lhs.pow(static_cast<int>(std::round(rhs(0, 0).real())));
+                return lhs.pow(rhs(0, 0));
         }
     }
     return CMatrix(0.0);

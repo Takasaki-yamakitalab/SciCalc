@@ -27,6 +27,8 @@ void saveMemory(std::ostream& os, const Memory& mem);
 void saveMemories(std::ostream& os, const std::vector<Memory>& mems);
 Memory loadMemory(std::istream& is);
 std::vector<Memory> loadMemories(std::istream& is);
+void saveMatrixMemory(std::ostream& os, const std::unordered_map<int, CMatrix>& mat);
+std::unordered_map<int, CMatrix> loadMatrixMemory(std::istream& is);
 void formatMemories(std::vector<Memory>& mems);
 bool is_alphabet(const char c);
 bool is_operator(const char c);

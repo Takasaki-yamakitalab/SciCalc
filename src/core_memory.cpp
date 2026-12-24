@@ -13,11 +13,50 @@ int SciCalc::set_memory(const std::string& path) {
     if (ifs.is_open()) {
         try {
             m_memory = loadMemories(ifs);
+        } catch (const std::exception& e) {
+            std::cerr << "[ERROR] " << e.what() << std::endl;
+        }
+        try {
             m_original_functions = loadOriginalFunctions(ifs);
         } catch (const std::exception& e) {
             std::cerr << "[ERROR] " << e.what() << std::endl;
         }
+        try {
+            m_matrix_memory = loadMatrixMemory(ifs);
+        } catch (const std::exception& e) {
+            std::cerr << "[ERROR] " << e.what() << std::endl;
+        }
     }
+    // {
+    //     std::ifstream ifs(path, std::ios::binary);
+    //     if (ifs.is_open()) {
+    //         try {
+    //             m_memory = loadMemories(ifs);
+    //         } catch (const std::exception& e) {
+    //             std::cerr << "[ERROR] " << e.what() << std::endl;
+    //         }
+    //     }
+    // }
+    // {
+    //     std::ifstream ifs(path + "_mat", std::ios::binary);
+    //     if (ifs.is_open()) {
+    //         try {
+    //             m_matrix_memory = loadMatrixMemory(ifs);
+    //         } catch (const std::exception& e) {
+    //             std::cerr << "[ERROR] " << e.what() << std::endl;
+    //         }
+    //     }
+    // }
+    // {
+    //     std::ifstream ifs(path + "_fnc", std::ios::binary);
+    //     if (ifs.is_open()) {
+    //         try {
+    //             m_original_functions = loadOriginalFunctions(ifs);
+    //         } catch (const std::exception& e) {
+    //             std::cerr << "[ERROR] " << e.what() << std::endl;
+    //         }
+    //     }
+    // }
     return 0;
 }
 int SciCalc::save_memory(const std::string& path) {
@@ -44,11 +83,41 @@ int SciCalc::save_memory(const std::string& path) {
         try {
             saveMemories(ofs, m_memory);
             saveOriginalFunctions(ofs, m_original_functions);
-            std::cerr << "saved!" << std::endl;
+            saveMatrixMemory(ofs, m_matrix_memory);
         } catch (const std::exception& e) {
             std::cerr << "[ERROR] " << e.what() << std::endl;
         }
     }
+    // {
+    //     std::ofstream ofs(path, std::ios::binary);
+    //     if (ofs.is_open()) {
+    //         try {
+    //             saveMemories(ofs, m_memory);
+    //         } catch (const std::exception& e) {
+    //             std::cerr << "[ERROR] " << e.what() << std::endl;
+    //         }
+    //     }
+    // }
+    // {
+    //     std::ofstream ofs(path + "_mat", std::ios::binary);
+    //     if (ofs.is_open()) {
+    //         try {
+    //             saveMatrixMemory(ofs, m_matrix_memory);
+    //         } catch (const std::exception& e) {
+    //             std::cerr << "[ERROR] " << e.what() << std::endl;
+    //         }
+    //     }
+    // }
+    // {
+    //     std::ofstream ofs(path + "_fnc", std::ios::binary);
+    //     if (ofs.is_open()) {
+    //         try {
+    //             saveOriginalFunctions(ofs, m_original_functions);
+    //         } catch (const std::exception& e) {
+    //             std::cerr << "[ERROR] " << e.what() << std::endl;
+    //         }
+    //     }
+    // }
     return 0;
 }
 int SciCalc::reset_default_mems() {
@@ -65,6 +134,19 @@ int SciCalc::reset_default_mems() {
     assign_memory("~radian", convert_angular_unit(1.0, RADIAN, this->angular_unit));
     assign_memory("~degree", convert_angular_unit(1.0, DEGREE, this->angular_unit));
     assign_memory("~gradian", convert_angular_unit(1.0, GRADIAN, this->angular_unit));
+    assign_memory_matrix("ans", get_memory("ans"));
+    assign_memory_matrix("preans", get_memory("ans"));
+    assign_memory_matrix("~pi", get_memory("~pi"));
+    assign_memory_matrix("e", get_memory("e"));
+    assign_memory_matrix("g", get_memory("g"));
+    assign_memory_matrix("R", get_memory("R"));
+    assign_memory_matrix("c", get_memory("c"));
+    assign_memory_matrix("G", get_memory("G"));
+    assign_memory_matrix("h", get_memory("h"));
+    assign_memory_matrix("i", get_memory("i"));
+    assign_memory_matrix("~radian", get_memory("~radian"));
+    assign_memory_matrix("~degree", get_memory("~degree"));
+    assign_memory_matrix("~gradian", get_memory("~gradian"));
     return 0;
 }
 

@@ -4,6 +4,7 @@
 #include <vector>
 #include <functional>
 #include "./complex.hpp"
+#include "./matrix.hpp"
 #include "./node.hpp"
 
 namespace sci_calc {
@@ -21,9 +22,12 @@ struct SpecialFunc {
     // `var_index = {-1, 0, -1}`.
     std::vector<int> var_index;
     std::function<Complex(const std::vector<NodePtr>&)> calc;
-    std::function<NodePtr(const std::vector<NodePtr>&)> eval;
+    std::function<CMatrix(const std::vector<NodePtr>&)> calc_matrix;
     SpecialFunc(std::string name, int argc, const std::vector<int>& index,
                 std::function<Complex(const std::vector<NodePtr>&)> f);
+    SpecialFunc(std::string name, int argc, const std::vector<int>& index,
+                std::function<Complex(const std::vector<NodePtr>&)> f,
+                std::function<CMatrix(const std::vector<NodePtr>&)> f_mat);
 };
 
 }  // namespace sci_calc

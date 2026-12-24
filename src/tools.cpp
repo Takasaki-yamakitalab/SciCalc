@@ -121,11 +121,11 @@ void saveOriginalFunctions(std::ostream& os, const std::unordered_map<int, Origi
     cpp_tools::writeBinary(os, MAGIC);
     cpp_tools::writeBinary(os, VERSION);
 
-    const size_t FUNC_SIZE = functions.size();
+    const uint32_t FUNC_SIZE = functions.size();
     cpp_tools::writeBinary(os, FUNC_SIZE);
 
     for (auto& func : functions) {
-        cpp_tools::writeBinary(os, func.first);
+        cpp_tools::writeBinary(os, static_cast<int32_t>(func.first));
         saveOriginalFunc(os, func.second);
     }
 }
@@ -173,7 +173,7 @@ void saveMemory(std::ostream& os, const Memory& mem) {
 
 void saveMemories(std::ostream& os, const std::vector<Memory>& mems) {
     constexpr uint32_t MAGIC = 0x4D454D42;  // MEMB
-    constexpr uint32_t VERSION = 2;
+    constexpr uint32_t VERSION = 1;
     cpp_tools::writeBinary(os, MAGIC);
     cpp_tools::writeBinary(os, VERSION);
 
@@ -204,6 +204,39 @@ std::vector<Memory> loadMemories(std::istream& is) {
     std::vector<Memory> ret;
     for (size_t i = 0; i < num_memories; i++) {
         ret.push_back(loadMemory(is));
+    }
+    return ret;
+}
+
+void saveMatrixMemory(std::ostream& os, const std::unordered_map<int, CMatrix>& mems) {
+    constexpr uint32_t MAGIC = 0x4D415442;  // MATB
+    constexpr uint32_t VERSION = 1;
+    cpp_tools::writeBinary(os, MAGIC);
+    cpp_tools::writeBinary(os, VERSION);
+
+    const uint32_t NUM_MEMORIES = mems.size();
+    if (NUM_MEMORIES > 1000000) throw std::runtime_error("Too many memories");
+    cpp_tools::writeBinary(os, NUM_MEMORIES);
+    for (auto& m : mems) {
+        cpp_tools::writeBinary(os, static_cast<int32_t>(m.first));
+        saveCMatrix(os, m.second);
+    }
+}
+std::unordered_map<int, CMatrix> loadMatrixMemory(std::istream& is) {
+    uint32_t magic, version;
+    cpp_tools::readBinary(is, magic);
+    cpp_tools::readBinary(is, version);
+    if (magic != 0x4D415442) throw std::runtime_error("invalid MAT file");
+    if (version != 1) throw std::runtime_error("Unsupported MAT version");
+
+    uint32_t num_memories;
+    cpp_tools::readBinary(is, num_memories);
+    if (num_memories > 1000000) throw std::runtime_error("Too many memories");
+    std::unordered_map<int, CMatrix> ret;
+    for (size_t i = 0; i < num_memories; i++) {
+        int32_t index;
+        cpp_tools::readBinary(is, index);
+        ret[index] = loadCMatrix(is);
     }
     return ret;
 }

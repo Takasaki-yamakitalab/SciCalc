@@ -90,7 +90,7 @@ bool CMatrix::is_zero() const {
 }
 bool CMatrix::is_scalar() const { return shape_[0] == 1 && shape_[1] == 1; }
 
-CMatrix CMatrix::pow(int n) const {
+CMatrix CMatrix::ipow(int n) const {
     if (n == 1) return *this;
     if (shape_[0] != shape_[1]) {
         std::cerr << "[ERROR]" << std::endl;
@@ -107,6 +107,11 @@ CMatrix CMatrix::pow(int n) const {
         ret *= x;
     }
     return ret;
+}
+CMatrix CMatrix::pow(Complex p) const {
+    if (p == 1.0) return *this;
+    if (!is_scalar()) return ipow(std::round(p.real()));
+    return std::pow((*this)(0, 0), p);
 }
 
 CMatrix CMatrix::get_row(int row) const {

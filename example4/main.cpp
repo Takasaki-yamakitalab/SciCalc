@@ -18,7 +18,7 @@ int main(void) {
     sci_calc::CMatrix::qr_decomposition(A, Q, R);
     std::cout << Q << std::endl;
     std::cout << R << std::endl;
-    sci_calc::SciCalc calc;
+    sci_calc::SciCalc calc(".scicalcmem");
     std::string buff;
     while(1) {
         std::cout << "input matrix (or type 'exit' or 'end' to exit).:" << std::endl;

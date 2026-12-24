@@ -147,6 +147,14 @@ class SciCalc {
     Complex evaluate_cfunc_node(const std::vector<NodePtr>& children);
     Complex evaluate_abs_node(const std::vector<NodePtr>& children);
 
+    // core_special_functions_matrix.cpp
+    CMatrix evaluate_sum_node_matrix(const std::vector<NodePtr>& children);
+    CMatrix evaluate_prod_node_matrix(const std::vector<NodePtr>& children);
+    CMatrix evaluate_int_node_matrix(const std::vector<NodePtr>& children);
+    CMatrix evaluate_diff_node_matrix(const std::vector<NodePtr>& children);
+    CMatrix evaluate_cfunc_node_matrix(const std::vector<NodePtr>& children);
+    CMatrix evaluate_abs_node_matrix(const std::vector<NodePtr>& children);
+
     // core_expand.cpp
     int expand(NodePtr& node);
     int flatten_add(NodePtr& node);

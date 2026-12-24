@@ -24,6 +24,7 @@ set(SRC
     src/core_polynomial.cpp
     src/core_sort.cpp
     src/core_special_functions.cpp
+    src/core_special_functions_matrix.cpp
     src/core_to_string.cpp
     src/defines.cpp
     src/mathfunc.cpp

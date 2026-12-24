@@ -28,7 +28,8 @@ class CMatrix {
     bool is_zero() const;
     bool is_scalar() const;
 
-    CMatrix pow(int n) const;
+    CMatrix ipow(int n) const;
+    CMatrix pow(Complex p) const;
 
     Complex& operator()(int row, int col);
     const Complex& operator()(int row, int col) const;
