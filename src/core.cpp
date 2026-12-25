@@ -1,6 +1,7 @@
 #include <stdio.h>
-#include "SciCalc/sci_calc_define.hpp"
-#include "SciCalc/sci_calc.hpp"
+#include "../include/SciCalc/core.hpp"
+#include "../include/SciCalc/defines.hpp"
+#include "../include/SciCalc/tools.hpp"
 
 namespace sci_calc {
 SciCalc::SciCalc() : is_debug(false) {
@@ -91,17 +92,37 @@ std::string SciCalc::rm_spaces(const std::string& src) {
     return dst;
 }
 
-Complex SciCalc::calc(const std::string& formula) {
+Complex SciCalc::calc(const std::string& formula, const bool reload_ans) {
     m_var_id_stack.clear();
     std::string buff = rm_spaces(formula);
     if (is_debug) std::cout << "[DEBUG] formula: " << buff << std::endl;
     this->ast_cache = parse(buff);
     Complex ans = evaluate_node(this->ast_cache);
-    assign_memory("preans", get_memory("ans"));
-    assign_memory("ans", ans);
+    if (reload_ans) {
+        assign_memory("preans", get_memory("ans"));
+        assign_memory("ans", ans);
+    }
     assign_memory("~radian", convert_angular_unit(1.0, RADIAN, this->angular_unit));
     assign_memory("~degree", convert_angular_unit(1.0, DEGREE, this->angular_unit));
     assign_memory("~gradian", convert_angular_unit(1.0, GRADIAN, this->angular_unit));
+    return ans;
+}
+CMatrix SciCalc::calc_matrix(const std::string& formula) {
+    m_var_id_stack.clear();
+    uint32_t opt = m_optimizer;
+    m_optimizer &= ~OPTIMIZER_COMBINE_LIKE_TERMS;
+    this->list_all_var = true;
+    std::string buff = rm_spaces(formula);
+    if (is_debug) std::cout << "[DEBUG] formula: " << buff << std::endl;
+    this->ast_cache = parse(buff);
+    CMatrix ans = evaluate_node_matrix(this->ast_cache);
+    assign_memory_matrix("preans", get_memory_matrix("ans"));
+    assign_memory_matrix("ans", ans);
+    assign_memory_matrix("~radian", convert_angular_unit(1.0, RADIAN, this->angular_unit));
+    assign_memory_matrix("~degree", convert_angular_unit(1.0, DEGREE, this->angular_unit));
+    assign_memory_matrix("~gradian", convert_angular_unit(1.0, GRADIAN, this->angular_unit));
+    m_optimizer = opt;
+    this->list_all_var = false;
     return ans;
 }
 

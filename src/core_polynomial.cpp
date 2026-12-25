@@ -1,10 +1,9 @@
 #include <Polynomial/monomial_order.hpp>
 #include <Polynomial/polynomial.hpp>
 #include <Polynomial/factor.hpp>
-#include <SciCalc/sci_calc.hpp>
 #include <cstdint>
 #include <memory>
-#include "SciCalc/sci_calc_define.hpp"
+#include "../include/SciCalc/core.hpp"
 
 namespace polynomial {
 
@@ -92,14 +91,14 @@ NodePtr SciCalc::poly2node(const polynomial::Polynomial<int64_t, polynomial::Lex
     NodePtr ret = std::make_unique<Node>();
     if (f.terms.size() == 0) return std::make_unique<Node>(Complex(0));
     if (f.isConstant()) {
-        return std::make_unique<Node>(Complex((Real)f.terms.begin()->second));
+        return std::make_unique<Node>(Complex((double)f.terms.begin()->second));
     }
     if (f.isMonomial()) {
         ret->type = ND_OPE;
         ret->id = OP_MUL;
         auto& m = f.terms.begin()->first;
         auto& c = f.terms.begin()->second;
-        if (c != 1) ret->children.push_back(std::make_unique<Node>(Complex((Real)c)));
+        if (c != 1) ret->children.push_back(std::make_unique<Node>(Complex((double)c)));
         mono2node(ret, m);
         return ret;
     }

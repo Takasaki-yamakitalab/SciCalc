@@ -1,7 +1,6 @@
 #include <iterator>
 #include <memory>
-#include "SciCalc/sci_calc.hpp"
-#include "SciCalc/sci_calc_define.hpp"
+#include "../include/SciCalc/core.hpp"
 
 namespace sci_calc {
 int SciCalc::expand(NodePtr& node) {
