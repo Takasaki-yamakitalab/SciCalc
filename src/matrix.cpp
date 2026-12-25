@@ -110,7 +110,7 @@ CMatrix CMatrix::ipow(int n) const {
 }
 CMatrix CMatrix::pow(Complex p) const {
     if (p == 1.0) return *this;
-    if (!is_scalar()) return ipow(std::round(p.real()));
+    if (!is_scalar()) return ipow(static_cast<int>(std::round(p.real())));
     return std::pow((*this)(0, 0), p);
 }
 

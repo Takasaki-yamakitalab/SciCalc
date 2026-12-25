@@ -66,7 +66,7 @@ void saveNode(std::ostream& os, const Node& node) {
     saveComplex(os, node.value);
     cpp_tools::writeBinary(os, static_cast<int32_t>(node.shape[0]));
     cpp_tools::writeBinary(os, static_cast<int32_t>(node.shape[1]));
-    uint32_t children_num = node.children.size();
+    uint32_t children_num = static_cast<uint32_t>(node.children.size());
     cpp_tools::writeBinary(os, children_num);
     for (const auto& child : node.children) {
         if (!child) throw std::runtime_error("Null child node");
@@ -105,7 +105,7 @@ void saveOriginalFunc(std::ostream& os, const OriginalFunc& func) {
 
     saveString(os, func.name);
 
-    const uint32_t VAR_ID_SIZE = func.var_id.size();
+    const uint32_t VAR_ID_SIZE = static_cast<uint32_t>(func.var_id.size());
     cpp_tools::writeBinary(os, VAR_ID_SIZE);
     for (const int& i : func.var_id) {
         cpp_tools::writeBinary(os, static_cast<int32_t>(i));
@@ -121,7 +121,7 @@ void saveOriginalFunctions(std::ostream& os, const std::unordered_map<int, Origi
     cpp_tools::writeBinary(os, MAGIC);
     cpp_tools::writeBinary(os, VERSION);
 
-    const uint32_t FUNC_SIZE = functions.size();
+    const uint32_t FUNC_SIZE = static_cast<uint32_t>(functions.size());
     cpp_tools::writeBinary(os, FUNC_SIZE);
 
     for (auto& func : functions) {
@@ -177,7 +177,7 @@ void saveMemories(std::ostream& os, const std::vector<Memory>& mems) {
     cpp_tools::writeBinary(os, MAGIC);
     cpp_tools::writeBinary(os, VERSION);
 
-    const uint32_t NUM_MEMORIES = mems.size();
+    const uint32_t NUM_MEMORIES = static_cast<uint32_t>(mems.size());
     if (NUM_MEMORIES > 1000000) throw std::runtime_error("Too many memories");
     cpp_tools::writeBinary(os, NUM_MEMORIES);
     for (auto& m : mems) {
@@ -214,7 +214,7 @@ void saveMatrixMemory(std::ostream& os, const std::unordered_map<int, CMatrix>& 
     cpp_tools::writeBinary(os, MAGIC);
     cpp_tools::writeBinary(os, VERSION);
 
-    const uint32_t NUM_MEMORIES = mems.size();
+    const uint32_t NUM_MEMORIES = static_cast<uint32_t>(mems.size());
     if (NUM_MEMORIES > 1000000) throw std::runtime_error("Too many memories");
     cpp_tools::writeBinary(os, NUM_MEMORIES);
     for (auto& m : mems) {
