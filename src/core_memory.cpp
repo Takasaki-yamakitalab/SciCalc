@@ -27,36 +27,6 @@ int SciCalc::set_memory(const std::string& path) {
             std::cerr << "[ERROR] " << e.what() << std::endl;
         }
     }
-    // {
-    //     std::ifstream ifs(path, std::ios::binary);
-    //     if (ifs.is_open()) {
-    //         try {
-    //             m_memory = loadMemories(ifs);
-    //         } catch (const std::exception& e) {
-    //             std::cerr << "[ERROR] " << e.what() << std::endl;
-    //         }
-    //     }
-    // }
-    // {
-    //     std::ifstream ifs(path + "_mat", std::ios::binary);
-    //     if (ifs.is_open()) {
-    //         try {
-    //             m_matrix_memory = loadMatrixMemory(ifs);
-    //         } catch (const std::exception& e) {
-    //             std::cerr << "[ERROR] " << e.what() << std::endl;
-    //         }
-    //     }
-    // }
-    // {
-    //     std::ifstream ifs(path + "_fnc", std::ios::binary);
-    //     if (ifs.is_open()) {
-    //         try {
-    //             m_original_functions = loadOriginalFunctions(ifs);
-    //         } catch (const std::exception& e) {
-    //             std::cerr << "[ERROR] " << e.what() << std::endl;
-    //         }
-    //     }
-    // }
     return 0;
 }
 int SciCalc::save_memory(const std::string& path) {
@@ -88,36 +58,6 @@ int SciCalc::save_memory(const std::string& path) {
             std::cerr << "[ERROR] " << e.what() << std::endl;
         }
     }
-    // {
-    //     std::ofstream ofs(path, std::ios::binary);
-    //     if (ofs.is_open()) {
-    //         try {
-    //             saveMemories(ofs, m_memory);
-    //         } catch (const std::exception& e) {
-    //             std::cerr << "[ERROR] " << e.what() << std::endl;
-    //         }
-    //     }
-    // }
-    // {
-    //     std::ofstream ofs(path + "_mat", std::ios::binary);
-    //     if (ofs.is_open()) {
-    //         try {
-    //             saveMatrixMemory(ofs, m_matrix_memory);
-    //         } catch (const std::exception& e) {
-    //             std::cerr << "[ERROR] " << e.what() << std::endl;
-    //         }
-    //     }
-    // }
-    // {
-    //     std::ofstream ofs(path + "_fnc", std::ios::binary);
-    //     if (ofs.is_open()) {
-    //         try {
-    //             saveOriginalFunctions(ofs, m_original_functions);
-    //         } catch (const std::exception& e) {
-    //             std::cerr << "[ERROR] " << e.what() << std::endl;
-    //         }
-    //     }
-    // }
     return 0;
 }
 int SciCalc::reset_default_mems() {
