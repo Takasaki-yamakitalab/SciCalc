@@ -1,4 +1,3 @@
-#include <corecrt_terminate.h>
 #include <iostream>
 #include "../include/SciCalc/matrix.hpp"
 #include "../include/SciCalc/tools.hpp"
