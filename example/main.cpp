@@ -17,6 +17,8 @@ void print_help(char* cmd) {
     std::cout << "--no-save\t: Do not create save data upon exiting." << std::endl;
     std::cout << "-p path\t: Specify the path for the save data. Default: \"./.scicalcmem\"" << std::endl;
     std::cout << "--path path\t: Specify the path for the save data. Default: \"./.scicalcmem\"" << std::endl;
+    std::cout << "-s\t: Show only the answer." << std::endl;
+    std::cout << "--show-only-answer\t: Show only the answer." << std::endl;
 }
 
 enum MODE {
@@ -29,19 +31,19 @@ enum MODE {
 void calc_impl(sci_calc::SciCalc& calc, int mode, const std::string& formula) {
     if (mode == MODE_CALC) {
         sci_calc::Complex ans = calc.calc(formula);
-        std::cout << "ans: " << (ans == 0.0 ? "0" : calc.to_string_g(ans)) << std::endl;
+        std::cout << (ans == 0.0 ? "0" : calc.to_string_g(ans)) << std::endl;
         return;
     }
     if (mode == MODE_MATRIX) {
-        std::cout << "ans: " << calc.calc_matrix(formula) << std::endl;
+        std::cout << calc.calc_matrix(formula) << std::endl;
         return;
     }
     if (mode == MODE_EXPAND) {
-        std::cout << "ans: " << calc.expand(formula) << std::endl;
+        std::cout << calc.expand(formula) << std::endl;
         return;
     }
     if (mode == MODE_FACT) {
-        std::cout << "ans: " << calc.factorize(formula) << std::endl;
+        std::cout << calc.factorize(formula) << std::endl;
         return;
     }
 }
@@ -50,6 +52,7 @@ int main(int argc, char* argv[]) {
     std::string path = "./.scicalcmem";
     std::vector<std::string> inputs;
     bool auto_save = true;
+    bool simple_ui = false;
     int mode = 0;
     for (int i = 1; i < argc; i++) {
         if (i < argc - 1 && (std::string(argv[i]) == "-d" || std::string(argv[i]) == "--dir")) {
@@ -76,6 +79,10 @@ int main(int argc, char* argv[]) {
             path = argv[++i];
             continue;
         }
+        if (std::string(argv[i]) == "-s" || std::string(argv[i]) == "--show-only-answer") {
+            simple_ui = true;
+            continue;
+        }
         inputs.push_back(argv[i]);
     }
 #ifdef DEBUG
@@ -87,17 +94,21 @@ int main(int argc, char* argv[]) {
         for (auto str : inputs) {
             if (str == "end" || str == "exit") break;
             sci_calc::Complex ans = calculator.calc(str);
-            std::cout << "> " << str << std::endl;
+            if (!simple_ui) {
+                std::cout << "> " << str << std::endl;
+                std::cout << "ans: ";
+            }
             calc_impl(calculator, mode, str);
         }
         return 0;
     }
     std::string buff;
     while (1) {
-        std::cout << "input formula (or type 'exit' or 'end' to exit).:" << std::endl;
+        if (!simple_ui) std::cout << "input formula (or type 'exit' or 'end' to exit).:" << std::endl;
         std::cout << ">> ";
         std::cin >> buff;
         if (buff == "end" || buff == "exit") break;
+        std::cout << "ans: ";
         calc_impl(calculator, mode, buff);
     }
     return 0;
