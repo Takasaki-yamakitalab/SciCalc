@@ -65,6 +65,8 @@ int SciCalc::optimize_node(NodePtr& node) {
         optimizer_algebraic_simplification(node);
     if (this->m_optimizer & OPTIMIZER_COMBINE_LIKE_TERMS)
         optimizer_combine_like_terms(node);
+    if (this->m_optimizer & OPTIMIZER_EXPAND_MATRIX)
+        optimizer_expand_matrix(node);
     return 0;
 }
 
@@ -278,10 +280,7 @@ int SciCalc::optimizer_combine_like_terms(NodePtr& node) {
     if (node->type != ND_OPE) return 0;
 
     if (node->id == OP_ADD || node->id == OP_MUL) {
-        if (node->children[0]->hash > node->children[1]->hash) {
-            std::swap(node->children[0], node->children[1]);
-            return 0;
-        }
+        sort_children(node);
     }
 
     if (!is_equal(node->children[0].get(), node->children[1].get())) return 0;
@@ -310,6 +309,13 @@ int SciCalc::optimizer_combine_like_terms(NodePtr& node) {
         return 0;
     }
 
+    return 0;
+}
+
+int SciCalc::optimizer_expand_matrix(NodePtr& node) {
+    if (node->type != ND_MATRIX) return 0;
+    if (node->shape[0] != 1 || node->shape[1] != 1) return 0;
+    node = std::move(node->children[0]);
     return 0;
 }
 

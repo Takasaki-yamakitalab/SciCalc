@@ -22,6 +22,8 @@ struct Node {
     ~Node() noexcept {}
     Node(Node&&) noexcept = default;
     Node& operator=(Node&&) noexcept = default;
+    bool is_number() const;
+    bool is_zero() const;
 };
 
 }  // namespace sci_calc

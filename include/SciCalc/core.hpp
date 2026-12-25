@@ -95,6 +95,7 @@ class SciCalc {
     int optimizer_const_propagation(NodePtr& node);
     int optimizer_algebraic_simplification(NodePtr& node);
     int optimizer_combine_like_terms(NodePtr& node);
+    int optimizer_expand_matrix(NodePtr& node);
     int optimize_flatten_add(NodePtr& node);
     int optimize_flatten_mul(NodePtr& node);
     int optimize_sub(NodePtr& node);
