@@ -19,7 +19,6 @@ std::string SciCalc::to_string(const NodePtr& node) {
                 ope = "+";
                 break;
             case OP_SUB:
-                printf("sub!\n");
                 ope = "-";
                 break;
             case OP_MUL:
